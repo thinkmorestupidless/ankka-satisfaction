@@ -37,6 +37,15 @@ all in the entity: a worker command with a stale lease epoch is refused with `Co
 anything persists; only a strictly better score is recorded, and `seq` is the entity's; no event
 carries a body (blobs are references). Change the fold and `DatasetEntitySuite` says so.
 
+## Feature work
+
+spec-kit `0.14.1` with three extensions: `bdd` (features, glossary, `just check`), `review` (a
+reviewer with a fresh context after implement) and `design-build` (`/speckit-design`,
+`/speckit-build`). One feature, one branch `NNN-name`. Scenarios live once, in `features/`, in the
+words of `GLOSSARY.md`; specs name them. Spec 001 predates the features and is not read by the
+checker (`specs-from: "002"`). Commit messages are Conventional Commits (`.githooks/commit-msg`,
+enabled by `just hooks`); pull request bodies follow `.github/pull_request_template.md`.
+
 ## Commands
 
 ```bash
