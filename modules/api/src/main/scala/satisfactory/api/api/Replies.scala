@@ -56,6 +56,10 @@ object Replies:
     case ErrorCode.Unavailable  => 503 -> "unavailable"
     case ErrorCode.Timeout      => 504 -> "timeout"
     case ErrorCode.Internal     => 500 -> "internal"
+    // The statuses ankka's own HTTP endpoints give these two. Neither arises here today: no route
+    // waits on a workflow's end, and no entity is replicated to another installation.
+    case ErrorCode.WorkflowFailed => 424 -> "workflow-failed"
+    case ErrorCode.NotHome        => 421 -> "not-home"
 
   def handle(block: => Reply): Reply =
     try block
