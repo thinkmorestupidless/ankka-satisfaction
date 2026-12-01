@@ -9,14 +9,17 @@ object Dependencies {
     /** The platform. Also the `runtime` the deploy descriptors declare. */
     val ankka = "0.18.0"
 
-    /** Timefold Solver Community (Apache-2.0). Score analysis is Enterprise-only; see research R2. */
+    /**
+     * Timefold Solver Community (Apache-2.0). Score analysis is Enterprise-only; see research R2.
+     */
     val timefold = "2.7.0"
 
     val jsoniter = "2.40.1"
 
     /**
-     * Dataset JSON is Jackson 2, aligned with the databind ankka's runtime resolves, so the models, the
-     * runner and both services agree on one tree type. Timefold core has no Jackson dependency of its own.
+     * Dataset JSON is Jackson 2, aligned with the databind ankka's runtime resolves, so the models,
+     * the runner and both services agree on one tree type. Timefold core has no Jackson dependency
+     * of its own.
      */
     val jackson    = "2.21.4"
     val jsonSchema = "1.5.9"
@@ -39,8 +42,9 @@ object Dependencies {
 
   val timefoldCore = "ai.timefold.solver" % "timefold-solver-core" % V.timefold
 
-  val jsoniterCore   = "com.github.plokhotnyuk.jsoniter-scala" %% "jsoniter-scala-core"   % V.jsoniter
-  val jsoniterMacros = "com.github.plokhotnyuk.jsoniter-scala" %% "jsoniter-scala-macros" % V.jsoniter
+  val jsoniterCore = "com.github.plokhotnyuk.jsoniter-scala" %% "jsoniter-scala-core" % V.jsoniter
+  val jsoniterMacros =
+    "com.github.plokhotnyuk.jsoniter-scala" %% "jsoniter-scala-macros" % V.jsoniter
 
   val jacksonDatabind = "com.fasterxml.jackson.core"     % "jackson-databind"        % V.jackson
   val jacksonJsr310   = "com.fasterxml.jackson.datatype" % "jackson-datatype-jsr310" % V.jackson

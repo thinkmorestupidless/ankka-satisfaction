@@ -100,6 +100,12 @@ lazy val serviceImage = Seq(
   dockerUpdateLatest := true,
   Docker / version   := version.value.replace('+', '-'),
   Docker / dockerRepository := sys.env.get("DOCKER_REPOSITORY"),
+  // The source label is what links a package on ghcr.io to this repository, so the release's own
+  // token may push it.
+  dockerLabels ++= Map(
+    "org.opencontainers.image.source"   -> "https://github.com/thinkmorestupidless/ankka-satisfaction",
+    "org.opencontainers.image.licenses" -> "Apache-2.0"
+  ),
   publish / skip     := true
 )
 
