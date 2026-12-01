@@ -25,12 +25,14 @@ object Streams:
 
   /**
    * ankka's SSE writes each payload as a JSON string (`data: "{\"seq\":…}"`), so a frame is decoded
-   * twice: the string, then the frame inside it.
+   * twice: the string, then the frame inside it. An event with no data is the platform's own
+   * heartbeat, which a service sends when its stream has been quiet longer than the service's own.
    */
   private[client] def decode(line: String): Option[StreamFrame] =
     if !line.startsWith("data:") then None
     else
       val payload = line.stripPrefix("data:").trim
+      if payload.isEmpty then return Some(StreamFrame.Heartbeat)
       val inner   = if payload.startsWith("\"") then readFromString[String](payload)(using stringCodec) else payload
       val wire    = readFromString[Wire](inner)
       if wire.heartbeat.contains(true) then Some(StreamFrame.Heartbeat)

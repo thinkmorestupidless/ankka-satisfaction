@@ -7,5 +7,5 @@ version = "0.0.0"
 description = "Builds satisfactory's documentation with ankka's docs tool."
 requires-python = ">=3.12"
 dependencies = [
-    "ankka-docs @ git+https://github.com/thinkmorestupidless/ankka@shared-docs-tool#subdirectory=tools/docs",
+    "ankka-docs @ git+https://github.com/thinkmorestupidless/ankka@v0.18.0#subdirectory=tools/docs",
 ]

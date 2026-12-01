@@ -93,8 +93,8 @@ docs.ankka.cloud/contributing/documentation/. The ones that bite:
   not only `max-content-length`; both are set in `api`'s `application.conf`.
 - Scala nests block comments: `/internal/*` inside a doc comment opens a new one.
 - ankka's SSE emits `data:` frames whose payload is a JSON-quoted string; the client unwraps it.
-- A deployed service logs in to its Postgres by client certificate, never a password (ankka feature
-  014, unreleased at 0.7.1). `V.ankka` must be a runtime that has `DatabaseTls`, and the blob store's
+- A deployed service logs in to its Postgres by client certificate, never a password (ankka
+  0.8.0 onward). `V.ankka` must be a runtime that has `DatabaseTls`, and the blob store's
   own JDBC pool applies the same `ssl` block through `DatabaseSslSocketFactory`. Against a platform
   built from `../ankka` HEAD, a runtime without it fails at startup with `password authentication
   failed for user "api"`.
