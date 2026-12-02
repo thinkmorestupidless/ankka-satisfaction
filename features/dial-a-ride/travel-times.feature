@@ -1,6 +1,6 @@
 Feature: Dial-a-ride travel times
-  A dataset may carry the travel time between its locations. Where it does, the model uses those
-  times; where it does not, it estimates from coordinates.
+  A dataset may carry the travel time between some or all of its locations. For a pair it gives,
+  the model uses that time; for a pair it does not, it estimates from coordinates.
 
   Background:
     Given the dial-a-ride model
@@ -20,12 +20,17 @@ Feature: Dial-a-ride travel times
     When the dataset is solved
     Then each leg uses the travel time of its own direction
 
+  Scenario: a pair of locations with no travel time is planned by estimate
+    Given a dataset with travel times for some pairs of locations and not others
+    When the dataset is solved
+    Then each leg of a pair with a travel time uses it
+    And each leg of a pair with no travel time uses the estimate from coordinates
+
   Scenario Outline: travel times that cannot be used are a validation error
     When a dataset with travel times <that are> is submitted
     Then the dataset is invalid with the issue "<issue>"
 
     Examples:
       | that are                                        | issue                    |
-      | missing a pair of locations the dataset uses    | TravelTimeMissing        |
       | negative                                        | TravelTimeNegative       |
       | naming a location the dataset does not have     | TravelTimeUnknownLocation |

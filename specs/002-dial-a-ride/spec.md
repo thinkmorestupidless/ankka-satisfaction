@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-01
 
-**Status**: Draft
+**Status**: Clarified
 
 **Input**: User description: "A third model in the catalog for shared transport on request: people ask to be carried from one place to another around a time, and vehicles' routes are built from what was asked. Each ride is a pickup and a drop-off on one vehicle. The model must satisfy the people a vehicle can carry and the times people need, and trade the time passengers spend against the number of vehicles on the road, the driving and the fuel. A consumer plans again as rides arrive, and what it has already told a passenger must hold. Its first consumer is ankka-bus, a demonstration of rural buses that follow demand."
 
@@ -96,9 +96,10 @@ raised; the second uses no more vehicles than the first.
 
 ### User Story 4 - Travel times the dataset brings (Priority: P4)
 
-A dataset may carry the travel time between its locations, in each direction. Where it does the
-model plans by those times; where it does not it estimates from coordinates, as vehicle routing
-does. A dataset whose travel times are incomplete, negative or about unknown locations is invalid.
+A dataset may carry the travel time between its locations, in each direction, for as many pairs as
+it has. For a pair it gives, the model plans by that time; for a pair it does not, it estimates from
+coordinates, as vehicle routing does. A dataset whose travel times are negative or about unknown
+locations is invalid.
 
 **Why this priority**: On rural roads the straight line between two villages can be a third of the
 drive. A consumer that has road times can now use them, and satisfactory still needs no map
@@ -112,6 +113,7 @@ travel time; the arrival times on the solved routes follow the given time, not t
 - added `features/dial-a-ride/travel-times.feature`: a dataset with travel times is planned by them
 - added `features/dial-a-ride/travel-times.feature`: a dataset without travel times is planned by estimate
 - added `features/dial-a-ride/travel-times.feature`: travel times may differ by direction
+- added `features/dial-a-ride/travel-times.feature`: a pair of locations with no travel time is planned by estimate
 - added `features/dial-a-ride/travel-times.feature`: travel times that cannot be used are a validation error
 
 ---
@@ -152,8 +154,9 @@ solved dataset and find each one the reference page lists.
   unknown ride is.
 - A ride pinned to a vehicle but not committed: it may be left unassigned; if assigned, only to
   that vehicle.
-- A dataset gives travel times for some pairs of locations and not others: invalid. Travel times are
-  all or nothing, so that no route mixes road times with estimates.
+- A dataset gives travel times for some pairs of locations and not others: valid. Each leg uses the
+  given time where there is one and the estimate where there is not, so one route may mix the two.
+  A time given for one direction says nothing about the other.
 - A ride limit shorter than the ride's direct travel time can never be met: a warning when
   submitted, and the ride is left unassigned.
 - A ride of more people than any vehicle seats: a warning, and the ride is left unassigned, as
@@ -192,14 +195,15 @@ solved dataset and find each one the reference page lists.
 - **FR-011**: The output MUST be accepted unchanged as an input, starting every ride on the vehicle
   it was assigned to; rides and vehicles MUST be addressable by id in a patch.
 - **FR-012**: A solution continued from another MUST report the share of assignments that changed.
-- **FR-013**: The input MAY carry travel times between its locations, per direction. When present
-  they MUST cover every pair the dataset can use and MUST be used in place of the estimate; when
-  absent the model MUST estimate from coordinates as vehicle routing does.
+- **FR-013**: The input MAY carry travel times between its locations, per direction, for any of its
+  pairs. A travel time the dataset gives MUST be used in place of the estimate, for that pair and
+  direction only; for every other pair the model MUST estimate from coordinates as vehicle routing
+  does. The same rule gives a ride's direct travel time.
 - **FR-014**: The model MUST report as errors: no vehicles; nothing to plan; a duplicate vehicle id;
   a duplicate ride id; an inverted time window; an inverted shift; a ride of no people; a route
   naming an unknown ride; a route with a drop-off before its pickup; a route with one of a ride's
-  two stops; a pinned ride with no vehicle; and travel times that are incomplete, negative or about
-  an unknown location.
+  two stops; a pinned ride with no vehicle; and travel times that are negative or about an unknown
+  location.
 - **FR-015**: The model MUST report as warnings: a ride of more people than any vehicle seats; a
   ride limit shorter than the ride's direct travel time.
 - **FR-016**: Every solution MUST carry KPIs for: rides assigned and unassigned; vehicles used;
@@ -223,7 +227,8 @@ solved dataset and find each one the reference page lists.
 - **Stop**: a location, a time window and the time the vehicle stays.
 - **Route**: one vehicle's stops in order, each naming its ride and whether it is the pickup or the
   drop-off.
-- **Travel times**: for each ordered pair of the dataset's locations, a duration.
+- **Travel times**: for any ordered pair of the dataset's locations, a duration; a pair without one
+  is estimated.
 - **Constraint**, **KPI**, **input metric**, **issue**: as for every model.
 
 ## Success Criteria *(mandatory)*
@@ -249,18 +254,13 @@ solved dataset and find each one the reference page lists.
 
 ## Clarifications
 
-None yet. Three questions are left for `/speckit-clarify`:
+### Session 2026-12-02
 
-- [NEEDS CLARIFICATION: is a promise carried as "committed" plus the narrowed time windows on the
-  ride's two stops, as specified, or does the model need a separate promised window distinct from
-  the requested one? One set of windows is simpler and loses the original request; two keep it, so
-  deviation could still be measured against what was first asked.]
-- [NEEDS CLARIFICATION: are travel times all or nothing, as specified, or may a dataset give some
-  pairs and leave the rest to the estimate? All or nothing costs a large input for a large area;
-  mixing makes a route's times depend on which pairs happened to be supplied.]
-- [NEEDS CLARIFICATION: is driving with nobody aboard only a KPI, as specified, or also a soft
-  constraint of its own? Total driving already penalises it; a separate weight lets an operator
-  prefer a longer shared route over a shorter empty one.]
+- Q: Is a promise carried as "committed" plus the narrowed time windows on the ride's two stops, or does the model need a separate promised window? → A: One set of windows. A committed ride carries the windows the consumer promised; the original request stays with the consumer, and the preferred time is what deviation is measured against.
+- Q: Are travel times all or nothing, or may a dataset give some pairs and leave the rest to the estimate? → A: Partial. A pair the dataset gives is planned by its time; every other pair is estimated.
+- Q: Is driving with nobody aboard only a KPI, or also a soft constraint of its own? → A: A KPI only. Driving time already penalises it.
+- Q: May a stop offer several time windows for the solver to choose between? → A: No. One window per stop in v1; a consumer that could meet several chooses before it asks.
+- Q: Do the glossary terms the spec proposed stand? → A: All accepted as written.
 
 ## Assumptions
 
@@ -269,6 +269,8 @@ None yet. Three questions are left for `/speckit-clarify`:
   bus stops, timetables or passengers.
 - One kind of capacity: seats. Wheelchair spaces and other kinds of capacity are a later version.
 - A ride is made by one vehicle. Rides that change vehicle part way are out of scope.
+- A stop has one time window. A stop that may be made in any one of several windows is a later
+  version; the limitations page says so.
 - Travel times do not vary with the time of day.
 - Vehicles are alike except for seats, depot and shift: no driver breaks, no cost per vehicle other
   than the one fixed cost of using it, no fuel or range.

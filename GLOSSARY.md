@@ -8,7 +8,7 @@ also there means the same.
 A planning problem type with its own interface, schemas and constraints, versioned in its path.
 
 ### dial-a-ride model
-*Proposed.* The model that plans rides: each a pickup and a drop-off made by one vehicle.
+The model that plans rides: each a pickup and a drop-off made by one vehicle.
 
 Avoid: pickup-and-delivery model, DARP
 
@@ -46,7 +46,7 @@ Avoid: statistic
 A typed, titled number the model computes about a dataset's input.
 
 ### issue
-*Proposed.* Something wrong with a dataset that its schema cannot catch, with a code. An error makes
+Something wrong with a dataset that its schema cannot catch, with a code. An error makes
 the dataset invalid; a warning does not.
 
 ### valid
@@ -56,39 +56,39 @@ Of a dataset: accepted for solving. An invalid dataset has an issue that is an e
 A list of additions, removals and replacements that derives a new dataset from an existing one.
 
 ### vehicle
-*Proposed.* What carries rides: its seats, its depot and its shift.
+What carries rides: its seats, its depot and its shift.
 
 Avoid: bus, car, driver
 
 ### seat
-*Proposed.* The unit of a vehicle's capacity and of a ride's demand: room for one person.
+The unit of a vehicle's capacity and of a ride's demand: room for one person.
 
 ### load
-*Proposed.* The people aboard a vehicle between two stops.
+The people aboard a vehicle between two stops.
 
 ### depot
-*Proposed.* The location where a vehicle's route starts and ends.
+The location where a vehicle's route starts and ends.
 
 Avoid: home location, garage
 
 ### shift
-*Proposed.* The earliest a vehicle may leave its depot and the latest it may return.
+The earliest a vehicle may leave its depot and the latest it may return.
 
 ### ride
-*Proposed.* A number of people to be carried from a pickup to a drop-off by one vehicle.
+A number of people to be carried from a pickup to a drop-off by one vehicle.
 
 Avoid: trip, booking, request, order
 
 ### pickup
-*Proposed.* The first stop of a ride, where its people come aboard.
+The first stop of a ride, where its people come aboard.
 
 ### drop-off
-*Proposed.* The second stop of a ride, where its people leave.
+The second stop of a ride, where its people leave.
 
 Avoid: delivery
 
 ### stop
-*Proposed.* A pickup or a drop-off: a location, a time window and how long the vehicle stays.
+A pickup or a drop-off: a location, a time window and how long the vehicle stays.
 
 Avoid: visit
 
@@ -96,32 +96,32 @@ Avoid: visit
 A latitude and longitude pair.
 
 ### time window
-*Proposed.* The earliest a stop may start and the latest it may end. A window opens and closes.
+The earliest a stop may start and the latest it may end. A window opens and closes.
 
 ### ride limit
-*Proposed.* The longest a ride may last from the end of its pickup to the start of its drop-off.
+The longest a ride may last from the end of its pickup to the start of its drop-off.
 
 ### direct
-*Proposed.* Of a ride: from its pickup straight to its drop-off with no stop between.
+Of a ride: from its pickup straight to its drop-off with no stop between.
 
 ### preferred time
-*Proposed.* The time a ride would ideally be picked up at or dropped off at, inside its time window.
+The time a ride would ideally be picked up at or dropped off at, inside its time window.
 
 ### deviation
-*Proposed.* How far a ride's pickup or drop-off is from its preferred time.
+How far a ride's pickup or drop-off is from its preferred time.
 
 ### route
-*Proposed.* One vehicle's stops in order, from its depot and back.
+One vehicle's stops in order, from its depot and back.
 
 ### leg
-*Proposed.* The drive from one stop of a route to the next.
+The drive from one stop of a route to the next.
 
 ### assigned
-*Proposed.* Of a ride: on a vehicle's route. A ride on no route is unassigned. An assignment is one
+Of a ride: on a vehicle's route. A ride on no route is unassigned. An assignment is one
 ride's vehicle.
 
 ### committed
-*Proposed.* Of a ride: one that must stay assigned, whatever else is added. Leaving it unassigned
+Of a ride: one that must stay assigned, whatever else is added. Leaving it unassigned
 violates a hard constraint.
 
 Avoid: promised, confirmed, locked
@@ -130,17 +130,17 @@ Avoid: promised, confirmed, locked
 Of a ride: fixed to the vehicle it is assigned to; the solver may not move it to another.
 
 ### travel time
-*Proposed.* How long a vehicle takes from one location to another. Given by the dataset, or
-estimated from coordinates.
+How long a vehicle takes from one location to another. Given by the dataset for that
+pair, or estimated from coordinates.
 
 Avoid: distance, duration matrix
 
 ### estimate
-*Proposed.* The travel time the model computes from two locations' coordinates when the dataset
-gives none.
+The travel time the model computes from two locations' coordinates when the dataset
+gives none for that pair.
 
 ### detour
-*Proposed.* What a vehicle drives beyond the direct way so as to share rides.
+What a vehicle drives beyond the direct way so as to share rides.
 
 ## Everyday words
 
