@@ -165,5 +165,11 @@ limitations page.
 
 ## Design finished
 
-2026-12-02: analyze reported nothing above LOW. Two rounds: the first found 5 high and 9 medium
-findings, the second 3 medium; every remediation was applied, and none was declined.
+2026-12-02: the person proceeded after the third analyze round. Round one found 5 high and 9 medium
+findings, round two 3 medium; every remediation was applied and none was declined. Round three found
+nothing critical or high and 2 medium findings, both task ordering in `tasks.md`, both fixed after
+the report and not analyzed again:
+
+- T008 and the spike needed the schema files and a solution decoder that T011, T013 and T017 created
+  (T008 now writes a first pair of schemas and `decodeSolution`; T011 completes the schemas).
+- T007 was marked parallel before `Route`, which T006 creates (now after T006).
