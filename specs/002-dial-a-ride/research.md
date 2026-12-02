@@ -1,0 +1,144 @@
+# Research: A dial-a-ride model
+
+Decisions taken while planning, each with its reason and what was set aside.
+
+## R1. The domain: a list of stops whose route is derived
+
+**Decision**: `Vehicle` is a planning entity with one `@PlanningListVariable(allowsUnassignedValues
+= true)` of `Stop`. Every ride contributes two `Stop` values, its pickup and its drop-off. The
+solver moves stops freely with Timefold's ordinary list moves. What a vehicle *does* is not its raw
+list but its **derived route**, a pure function of that vehicle's own list:
+
+1. Walk the list in order.
+2. A pickup is kept where it stands.
+3. A drop-off is kept where it stands if its ride's pickup is earlier in this same list.
+4. Any other drop-off (its pickup is on another vehicle, later in this list, or unassigned) is
+   ignored.
+5. A pickup whose drop-off was not kept by rule 3 gets its drop-off immediately after it.
+
+So a ride is assigned exactly when its pickup is in a list, its vehicle is the pickup's vehicle, and
+its drop-off follows its pickup on that vehicle, in every state the solver can reach. FR-003 holds
+by construction: there is no constraint for it and so no weight to relax. Every load, time and
+driving figure is computed from the derived route (`Route.of(vehicle)`), never from the raw list.
+
+**Rationale**: Timefold 2.7 Community has no pickup-and-delivery list variable, and its generic
+moves relocate one element at a time, so any model that treats the pairing as a hard constraint
+spends most moves in infeasible states and can return a split ride. The derived route needs no
+custom move, no second planning variable and no Enterprise feature, and because each vehicle's route
+depends on its own list alone, score calculation stays incremental per vehicle.
+
+**Alternatives considered**: pairing as two hard constraints (rejected: FR-003, and poor search);
+custom pair moves through the move selector configuration (rejected: far more code against API that
+is not the SPI's business, and still needs the constraints); a list of pickups plus a basic variable
+for each drop-off's place (rejected: a mixed model with a value range that depends on the list).
+
+**What the build proves first**: the first task after setup is a spike test: three rides, two
+vehicles, solved for a fixed step count, asserting through `RouteCheck` that every returned state is
+a valid route. If Timefold 2.7 refuses the shape (a `Stop` shared as list value with a fact `Ride`
+referring to both), the fallback is the same derivation with `Ride` as the list value appearing
+through two wrapper stops; the contracts do not change.
+
+## R2. Constraints are per vehicle, over the derived route
+
+**Decision**: `Route` is computed once per vehicle state and memoised on the `Vehicle` against a
+copy of the list it was computed from; a planning clone holds different `Stop` instances, so its
+memo misses and is recomputed. The constraint provider's vehicle constraints are
+`forEach(Vehicle.class)` filtered and penalised by one figure of `vehicle.route()` each. The three
+ride constraints (committed unassigned, pinned on another vehicle, unassigned) are
+`forEachIncludingUnassigned(Stop.class)` over pickups, using the stop's inverse relation shadow
+variable.
+
+**Rationale**: routes are tens of stops; recomputing a vehicle's route when its list changes is
+cheap, and it keeps every figure consistent with what `encode` and `kpis` report, because they read
+the same `Route`. No declarative shadow variable has to follow the derivation.
+
+**Alternatives considered**: arrival-time shadow variables as vehicle routing has (rejected: they
+follow the raw list, not the derived route).
+
+## R3. Promises: `committed` and one set of windows
+
+**Decision** (clarification 1): a ride has `committed: true|false`. A committed ride on no route is
+a hard violation (`committedRideUnassigned`); an uncommitted one is a medium violation
+(`unassignedRide`). The windows on its stops are the only windows; a consumer narrows them to what
+it promised.
+
+## R4. Pinning is a hard constraint, not Timefold's pin
+
+**Decision**: a ride has `pinned: true|false`; the vehicle it is pinned to is the one whose input
+route holds it (`PinnedRideWithoutVehicle` when none does). The model keeps that vehicle's id on the
+ride and penalises, as the hard constraint `pinnedRideMoved`, a pinned ride assigned to any other
+vehicle. An unassigned pinned ride is not penalised by this constraint (the edge case in the spec);
+if it is also committed, `committedRideUnassigned` applies.
+
+**Rationale**: Timefold pins a list entity whole or a prefix of its list by index; neither is "this
+ride stays on this vehicle while its place may change" (FR-010). FR-004 and FR-010 are amended to
+name the constraint.
+
+## R5. Travel times: a sparse table over the estimate
+
+**Decision** (clarification 2): the input may carry `travelTimes`, a list of `{ from, to, duration
+}` with `from` and `to` as `[latitude, longitude]`, matched exactly against the dataset's locations
+(every depot, pickup and drop-off). A given pair replaces the estimate for that direction only; all
+other pairs use the estimate vehicle routing uses (great-circle at 50 km/h). `TravelTimeNegative`
+and `TravelTimeUnknownLocation` are errors; a pair given twice is `TravelTimeDuplicate`, an error.
+A ride's direct travel time follows the same rule.
+
+**Rationale**: locations are coordinates everywhere else in the catalog; naming them by coordinates
+adds no second identity. Durations are ISO-8601, as time at a stop is.
+
+**Alternatives considered**: a `locations` list with ids (rejected: a second way to say where a stop
+is); a dense matrix (rejected by the clarification).
+
+## R6. Score type, levels, units and default weights
+
+**Decision**: `HardMediumSoftScore`, as vehicle routing. Names, units and defaults are in
+`contracts/constraints.md`. Hard constraints count what is over (people, minutes); the medium
+constraint counts people left behind; soft constraints are in seconds, so their default weights are
+exchange rates: driving 1, a used vehicle 3600 (an hour of driving), excess ride time 1 per person,
+deviation 1 per person.
+
+**Rationale**: one unit across the soft level makes a weight mean something a consumer can reason
+about ("a minute of a passenger's detour is worth N minutes of driving").
+
+## R7. Disruption
+
+**Decision**: `disruptionPercentage`, as vehicle routing: of the rides that had a vehicle in the
+input, the percentage now on another vehicle or on none. The input's routes are the starting point
+(FR-011) and are remembered per ride as its previous vehicle.
+
+## R8. Demo data
+
+**Decision**: one dataset, `BASIC`: 30 rides and 4 vehicles of 8 seats around a fixed point, fixed
+seed and date, windows of 30 minutes, ride limits of twice the direct time, half the rides with a
+preferred time, a sparse set of travel times; recommended `spentLimit` `PT5S`. Sized so every ride
+is assignable with one vehicle to spare.
+
+## R9. Tests that do not depend on the clock
+
+**Decision**: every solving test but the three that measure SC-001 to SC-003 ends on
+`TerminationConfig().withStepCountLimit(n)` with Timefold's default fixed random seed, so a run is
+reproducible. The monotonicity scenario (SC-005) compares two such runs. A heuristic gives no proof
+of monotonicity; the test fixes the dataset and step count at which it holds, and a change that
+breaks it is looked at, not retried.
+
+## R10. Scenarios and their tests
+
+**Decision**: one munit suite per feature file; each test's name is its scenario's title, with the
+example's first cell appended for an outline. `ScenarioCoverageSuite` reads
+`features/dial-a-ride/*.feature` and fails when a scenario has no test of its name, or a test names
+no scenario.
+
+**Rationale**: the repository has no Gherkin runner and the model module must not gain ankka's; the
+name is the link, and the coverage suite keeps it from drifting.
+
+## R11. The independent check (SC-004)
+
+**Decision**: `RouteCheck.scala` reads only the encoded output JSON and the input, never the domain
+classes, and recomputes loads, order, windows, ride limits and shifts with its own arithmetic and
+its own copy of the travel time rule. Every suite passes each solution it gets through it.
+
+## R12. What v1 leaves out
+
+One window per stop (clarification 4); empty driving as a KPI only (clarification 3); no reason per
+unassigned ride; one kind of capacity; travel times fixed through the day. Each is on the
+limitations page.

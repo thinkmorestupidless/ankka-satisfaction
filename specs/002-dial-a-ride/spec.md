@@ -178,7 +178,8 @@ solved dataset and find each one the reference page lists.
 - **FR-004**: The model MUST treat as hard constraints, each weighable and each named in the
   constraint list: a vehicle's load exceeding its seats between any two stops; a stop ending after
   its time window closes; a ride lasting longer than its ride limit; a route returning to its depot
-  after its shift ends; a committed ride left unassigned.
+  after its shift ends; a committed ride left unassigned; a pinned ride assigned to a vehicle other
+  than the one it is pinned to.
 - **FR-005**: A stop MUST NOT start before its time window opens; a vehicle that arrives early waits.
   A route MUST NOT leave its depot before its shift starts.
 - **FR-006**: A ride MAY carry a ride limit; a ride without one has none.
@@ -203,7 +204,7 @@ solved dataset and find each one the reference page lists.
   a duplicate ride id; an inverted time window; an inverted shift; a ride of no people; a route
   naming an unknown ride; a route with a drop-off before its pickup; a route with one of a ride's
   two stops; a pinned ride with no vehicle; and travel times that are negative or about an unknown
-  location.
+  location, or given twice for one pair and direction.
 - **FR-015**: The model MUST report as warnings: a ride of more people than any vehicle seats; a
   ride limit shorter than the ride's direct travel time.
 - **FR-016**: Every solution MUST carry KPIs for: rides assigned and unassigned; vehicles used;
