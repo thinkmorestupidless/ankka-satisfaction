@@ -34,3 +34,4 @@ Feature: Dial-a-ride travel times
       | that are                                        | issue                    |
       | negative                                        | TravelTimeNegative       |
       | naming a location the dataset does not have     | TravelTimeUnknownLocation |
+      | given twice for one pair and direction          | TravelTimeDuplicate       |

@@ -40,9 +40,10 @@ through two wrapper stops; the contracts do not change.
 
 ## R2. Constraints are per vehicle, over the derived route
 
-**Decision**: `Route` is computed once per vehicle state and memoised on the `Vehicle` against a
-copy of the list it was computed from; a planning clone holds different `Stop` instances, so its
-memo misses and is recomputed. The constraint provider's vehicle constraints are
+**Decision**: `Route` is an immutable value holding ids and figures, never `Stop` references. It is
+computed from a vehicle's list and memoised on the `Vehicle` in a field the solution cloner does
+not copy (a transient field reset on clone), so a best solution's `encode` and `kpis` always derive
+from that solution's own list. The constraint provider's vehicle constraints are
 `forEach(Vehicle.class)` filtered and penalised by one figure of `vehicle.route()` each. The three
 ride constraints (committed unassigned, pinned on another vehicle, unassigned) are
 `forEachIncludingUnassigned(Stop.class)` over pickups, using the stop's inverse relation shadow
@@ -55,6 +56,13 @@ the same `Route`. No declarative shadow variable has to follow the derivation.
 **Alternatives considered**: arrival-time shadow variables as vehicle routing has (rejected: they
 follow the raw list, not the derived route).
 
+**Known risks, and where each is met**: a figure read outside what the score director is told of
+would corrupt the score, so the spike and the suites solve under `EnvironmentMode.FULL_ASSERT`; a
+stale memo on a cloned solution, so the spike compares every best solution's encoded routes with a
+`Route` computed from scratch; and stranded drop-offs are score-neutral, so some moves change
+nothing, which is measured by a rough 200-ride probe straight after story 1's constraints rather
+than at the end.
+
 ## R3. Promises: `committed` and one set of windows
 
 **Decision** (clarification 1): a ride has `committed: true|false`. A committed ride on no route is
@@ -64,9 +72,11 @@ it promised.
 
 ## R4. Pinning is a hard constraint, not Timefold's pin
 
-**Decision**: a ride has `pinned: true|false`; the vehicle it is pinned to is the one whose input
-route holds it (`PinnedRideWithoutVehicle` when none does). The model keeps that vehicle's id on the
-ride and penalises, as the hard constraint `pinnedRideMoved`, a pinned ride assigned to any other
+**Decision**: a ride has `pinned: true|false` and an optional `pinnedVehicle`. The vehicle a pinned
+ride is pinned to is the one `pinnedVehicle` names, or else the one whose input route holds it;
+`PinnedRideWithoutVehicle` when it names none the dataset has and is on no route. Both decoders
+resolve it, and the output always writes `pinnedVehicle` for a pinned ride, so an output with a
+pinned ride left unassigned is still a valid input (FR-011). The model penalises, as the hard constraint `pinnedRideMoved`, a pinned ride assigned to any other
 vehicle. An unassigned pinned ride is not penalised by this constraint (the edge case in the spec);
 if it is also committed, `committedRideUnassigned` applies.
 
@@ -108,16 +118,20 @@ input, the percentage now on another vehicle or on none. The input's routes are 
 
 ## R8. Demo data
 
-**Decision**: one dataset, `BASIC`: 30 rides and 4 vehicles of 8 seats around a fixed point, fixed
+**Decision**: one dataset, `LANCHESTER`: 30 rides and 4 vehicles of 8 seats among Lanchester and the
+villages around it, fixed
 seed and date, windows of 30 minutes, ride limits of twice the direct time, half the rides with a
 preferred time, a sparse set of travel times; recommended `spentLimit` `PT5S`. Sized so every ride
 is assignable with one vehicle to spare.
 
 ## R9. Tests that do not depend on the clock
 
-**Decision**: every solving test but the three that measure SC-001 to SC-003 ends on
-`TerminationConfig().withStepCountLimit(n)` with Timefold's default fixed random seed, so a run is
-reproducible. The monotonicity scenario (SC-005) compares two such runs. A heuristic gives no proof
+**Decision**: every solving test but the three that measure SC-001 to SC-003 ends on a step count
+with a fixed random seed, so a run is reproducible. `ModelRuntime` sets neither a seed nor an
+environment mode, so `Fixtures.solveSteps` builds its own `SolverFactory` from `model.baseConfig()`
+with the seed, the step count and `FULL_ASSERT`, and takes its problem and weights from
+`ModelRuntime`. The monotonicity scenario (SC-005) compares two such runs on each of ten seeds, the
+same seed for the default and the raised-weight solve. A heuristic gives no proof
 of monotonicity; the test fixes the dataset and step count at which it holds, and a change that
 breaks it is looked at, not retried.
 
@@ -125,8 +139,10 @@ breaks it is looked at, not retried.
 
 **Decision**: one munit suite per feature file; each test's name is its scenario's title, with the
 example's first cell appended for an outline. `ScenarioCoverageSuite` reads
-`features/dial-a-ride/*.feature` and fails when a scenario has no test of its name, or a test names
-no scenario.
+`features/dial-a-ride/*.feature` and fails when a scenario has no test of its name, or a test in
+one of the five feature suites names no scenario. Tests that are not scenarios (the model's round
+trips, the derived route's units, the spec's edge cases, scale) live in `ModelSuite`, `RouteSuite`,
+`EdgeCasesSuite` and `ScaleSuite`, which it does not read.
 
 **Rationale**: the repository has no Gherkin runner and the model module must not gain ankka's; the
 name is the link, and the coverage suite keeps it from drifting.

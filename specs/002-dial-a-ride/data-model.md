@@ -18,11 +18,12 @@ holds them.
 | Field | Type | Rule |
 |---|---|---|
 | `id` | string | unique (`DuplicateRideId`) |
-| `people` | integer ≥ 1 | 0 is `RideWithoutDemand` |
+| `people` | integer ≥ 0 in the schema | 0 is `RideWithoutDemand`, reported by the model |
 | `pickup`, `dropOff` | stop | both required |
 | `rideLimit` | duration, optional | longest time from the end of the pickup to the start of the drop-off |
 | `committed` | boolean, default false | must be assigned in a feasible solution |
-| `pinned` | boolean, default false | may only be assigned to the vehicle whose input route holds it |
+| `pinned` | boolean, default false | may only be assigned to the vehicle it is pinned to |
+| `pinnedVehicle` | string, optional | the vehicle a pinned ride is pinned to; when absent, the one whose input route holds it; always written in the output for a pinned ride |
 | `vehicle` | string or null | output only on read; ignored on input, where the routes say it |
 
 ## Stop
@@ -32,7 +33,7 @@ holds them.
 | `location` | location | |
 | `minStartTime`, `maxEndTime` | date-time | the time window (`TimeWindowInverted`) |
 | `serviceDuration` | duration | the time at the stop |
-| `preferredTime` | date-time, optional | what deviation is measured from; expected inside the window |
+| `preferredTime` | date-time, optional | what deviation is measured from; one outside the window is accepted and can never be met exactly |
 | `arrivalTime` | date-time or null | output: when the vehicle reaches the stop |
 
 ## Travel times
@@ -49,10 +50,10 @@ result once from the depot at `shiftStart`:
 - **start** = the later of arrival and `minStartTime` (the vehicle waits);
 - **end** = start + `serviceDuration`; **late minutes** = minutes by which end passes `maxEndTime`, rounded up;
 - **load** after a pickup rises by the ride's people, after a drop-off falls; **people over** = the sum, over legs, of load above seats;
-- **ride time** = drop-off start − pickup end; **over limit minutes** against `rideLimit`; **excess** = ride time − direct travel time, never below zero, times people;
+- **ride time** = drop-off start − pickup end; **over limit minutes** against `rideLimit`, rounded up; **excess** = ride time − direct travel time, never below zero, times people;
 - **deviation** = for each stop with a `preferredTime`, the absolute difference from its start, times people;
 - **driving seconds** = every leg including the return to the depot; **empty driving** = legs with load zero;
-- **shift overrun minutes** = minutes by which the return passes `shiftEnd`;
+- **shift overrun minutes** = minutes by which the return passes `shiftEnd`, rounded up;
 - **used** = the route has at least one ride.
 
 A vehicle with no ride has an empty route, drives nothing and is not used.
@@ -61,4 +62,5 @@ A vehicle with no ride has an empty route, drives nothing and is not used.
 
 None of its own. A dataset's statuses are the service's; the model is a function from an input to
 routes. Continuation: an output decoded as a solution remembers each ride's vehicle as its previous
-vehicle (for disruption) and, for a pinned ride, as the vehicle it is pinned to.
+vehicle (for disruption). The vehicle a pinned ride is pinned to is resolved by both decoders, since
+a submitted dataset is decoded as a problem.

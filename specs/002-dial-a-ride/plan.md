@@ -107,6 +107,9 @@ modules/models/dial-a-ride/
     ├── TravelTimesSuite.scala            # features/dial-a-ride/travel-times.feature
     ├── ValidationSuite.scala             # features/dial-a-ride/validation.feature
     ├── ScenarioCoverageSuite.scala       # every scenario title in the five files has a test of that name
+    ├── ModelSuite.scala                  # round trips, the demo's validity: tests that are not scenarios
+    ├── RouteSuite.scala                  # the derived route and its units
+    ├── EdgeCasesSuite.scala              # the spec's edge cases that no scenario names
     └── ScaleSuite.scala                  # SC-002, SC-003
 
 build.sbt                                 # the dialARide project; api and solver depend on it; root aggregates it

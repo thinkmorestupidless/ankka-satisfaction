@@ -14,7 +14,7 @@ Catalog entry: key `dial-a-ride`, version `v1`, entity `ride-plans`
       "route": [ { "ride": "r1", "stop": "PICKUP" }, { "ride": "r1", "stop": "DROP_OFF" } ] }
   ],
   "rides": [
-    { "id": "r1", "people": 2, "rideLimit": "PT40M", "committed": false, "pinned": false,
+    { "id": "r1", "people": 2, "rideLimit": "PT40M", "committed": false, "pinned": false, "pinnedVehicle": null,
       "pickup":  { "location": [54.83, -1.75], "minStartTime": "2026-12-07T08:00",
                    "maxEndTime": "2026-12-07T08:30", "serviceDuration": "PT1M",
                    "preferredTime": "2026-12-07T08:10" },
@@ -34,8 +34,9 @@ vehicle routing writes them. `additionalProperties` is not refused, as in the ot
 
 ## Output
 
-The input, with every vehicle's `route` as planned, every ride's `vehicle` (an id or `null`) and an
-`arrivalTime` on both stops of an assigned ride (absent on an unassigned one). The output schema is
+The input, with every vehicle's `route` as planned, every ride's `vehicle` (an id or `null`) an
+`arrivalTime` on both stops of an assigned ride (absent on an unassigned one), and `pinnedVehicle`
+on every pinned ride. The output schema is
 the input schema with those members allowed. The output is accepted unchanged as an input.
 
 ## Patch paths

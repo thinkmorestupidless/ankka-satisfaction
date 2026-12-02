@@ -145,9 +145,9 @@ What a vehicle drives beyond the direct way so as to share rides.
 ## Everyday words
 
 aboard, add, added, adds, apart, arrival, back, better, carry, changed, closes, coordinates, day,
-default, direction, driving, earlier, ends, far, fit, fits, follow, give, gives, greater, how, id,
+default, direction, driving, earlier, ends, far, fit, fits, follow, give, given, gives, greater, how, id,
 inside, invalid, later, leaves, long, longer, make, many, missing, moved, moves, names, naming,
 near, need, negative, new, nobody, nothing, opens, overlap, own, pair, part, parts, people, raised,
 reach, read, recommended, reports, returns, share, shorter, soft, solved, starts, submitted,
-together, violated, warning, way, which, whose, zero,
+together, twice, violated, warning, way, which, whose, zero,
 assignment, assignments, unassigned

@@ -153,7 +153,7 @@ solved dataset and find each one the reference page lists.
 - A pinned ride whose vehicle is not in the dataset is a validation error, as a route naming an
   unknown ride is.
 - A ride pinned to a vehicle but not committed: it may be left unassigned; if assigned, only to
-  that vehicle.
+  that vehicle. Its output still names the vehicle it is pinned to, so the output is a valid input.
 - A dataset gives travel times for some pairs of locations and not others: valid. Each leg uses the
   given time where there is one and the estimate where there is not, so one route may mix the two.
   A time given for one direction says nothing about the other.
@@ -191,8 +191,9 @@ solved dataset and find each one the reference page lists.
   state one.
 - **FR-009**: A ride MAY be marked committed. A committed ride MUST be assigned in every feasible
   solution and MAY move between vehicles and within its time windows.
-- **FR-010**: A ride MAY be pinned to the vehicle its input assigns it to; the solver MUST NOT move
-  a pinned ride to another vehicle. Its place in that vehicle's route MAY change.
+- **FR-010**: A ride MAY be pinned to a vehicle: the one it names, or else the one its input assigns
+  it to. The solver MUST NOT move a pinned ride to another vehicle; its place in that vehicle's
+  route MAY change. The output MUST name the vehicle every pinned ride is pinned to.
 - **FR-011**: The output MUST be accepted unchanged as an input, starting every ride on the vehicle
   it was assigned to; rides and vehicles MUST be addressable by id in a patch.
 - **FR-012**: A solution continued from another MUST report the share of assignments that changed.
@@ -203,7 +204,7 @@ solved dataset and find each one the reference page lists.
 - **FR-014**: The model MUST report as errors: no vehicles; nothing to plan; a duplicate vehicle id;
   a duplicate ride id; an inverted time window; an inverted shift; a ride of no people; a route
   naming an unknown ride; a route with a drop-off before its pickup; a route with one of a ride's
-  two stops; a pinned ride with no vehicle; and travel times that are negative or about an unknown
+  two stops, or a stop twice; a pinned ride that names no vehicle the dataset has and is on no route; and travel times that are negative or about an unknown
   location, or given twice for one pair and direction.
 - **FR-015**: The model MUST report as warnings: a ride of more people than any vehicle seats; a
   ride limit shorter than the ride's direct travel time.
@@ -223,9 +224,9 @@ solved dataset and find each one the reference page lists.
 ### Key Entities *(include if feature involves data; each a term in the project glossary)*
 
 - **Vehicle**: an id, seats, a depot (a location) and a shift; in a solution, its route.
-- **Ride**: an id, a number of people, a pickup and a drop-off; optionally a ride limit, a preferred
-  time, committed, pinned; in a solution, its vehicle and the arrival time at each stop.
-- **Stop**: a location, a time window and the time the vehicle stays.
+- **Ride**: an id, a number of people, a pickup and a drop-off; optionally a ride limit, committed,
+  pinned and the vehicle it is pinned to; in a solution, its vehicle and the arrival time at each stop.
+- **Stop**: a location, a time window and the time the vehicle stays; optionally a preferred time.
 - **Route**: one vehicle's stops in order, each naming its ride and whether it is the pickup or the
   drop-off.
 - **Travel times**: for any ordered pair of the dataset's locations, a duration; a pair without one
@@ -236,8 +237,8 @@ solved dataset and find each one the reference page lists.
 
 ### Measurable Outcomes
 
-- **SC-001**: The demo dataset reaches a feasible solution with every ride assigned within its
-  recommended time on one thread, on every one of ten runs.
+- **SC-001**: The demo dataset as delivered reaches a feasible solution with every ride assigned
+  within its recommended time on one thread, on every one of ten runs.
 - **SC-002**: A dataset of 200 rides and 8 vehicles in which every ride can be assigned reaches a
   feasible solution within 10 seconds on one thread.
 - **SC-003**: The same dataset continued with 20 rides added and every earlier ride committed
@@ -246,7 +247,8 @@ solved dataset and find each one the reference page lists.
   constraints finds no ride split across vehicles, no drop-off before its pickup, no load over the
   seats and no stop outside its window.
 - **SC-005**: For each of the four soft constraints, raising its weight tenfold on the demo dataset
-  never worsens the KPI it penalises, on every one of ten runs.
+  never worsens the KPI it penalises, on every one of ten runs, each with its own random seed used
+  for both solves.
 - **SC-006**: The parts of the score analysis sum to the score exactly, for every weight setting the
   suite tries.
 - **SC-007**: A developer who knows vehicle routing's page can submit a valid dial-a-ride dataset
@@ -262,6 +264,10 @@ solved dataset and find each one the reference page lists.
 - Q: Is driving with nobody aboard only a KPI, or also a soft constraint of its own? → A: A KPI only. Driving time already penalises it.
 - Q: May a stop offer several time windows for the solver to choose between? → A: No. One window per stop in v1; a consumer that could meet several chooses before it asks.
 - Q: Do the glossary terms the spec proposed stand? → A: All accepted as written.
+- Q: What is the demo dataset called? → A: `LANCHESTER`, as its scenario says.
+- Q: How is a pinned ride that is left unassigned still a valid input? → A: A pinned ride names its vehicle on the wire, and the output writes it.
+- Q: Is a travel time given twice for one pair and direction an error? → A: Yes, `TravelTimeDuplicate`, with its example in the scenario.
+- Q: What are the ten runs of SC-005? → A: Ten random seeds, each used for both solves.
 
 ## Assumptions
 

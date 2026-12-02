@@ -8,7 +8,8 @@ How to see the feature work. Shapes are in `contracts/`; meanings in `data-model
 sbt dialARide/test
 ```
 
-Expected: seven suites pass. `RoutesSuite` solves the demo dataset and passes every solution through
+Expected: every suite passes: the five named for the feature files, `ScenarioCoverageSuite`,
+`ModelSuite`, `RouteSuite`, `EdgeCasesSuite` and `ScaleSuite`. `RoutesSuite` solves the demo dataset and passes every solution through
 `RouteCheck`; `ScenarioCoverageSuite` reports every scenario in `features/dial-a-ride/` as having a
 test.
 
@@ -30,7 +31,7 @@ just db && just run-api
 ```
 
 With a tenant's API key, as `docs/get-started/run-locally.md` sets one up, read
-`GET /api/models/dial-a-ride/v1/demo-data/BASIC` and submit what it returns to
+`GET /api/models/dial-a-ride/v1/demo-data/LANCHESTER` and submit what it returns to
 `POST /api/models/dial-a-ride/v1/ride-plans`. Expected: the dataset reaches `SOLVING_COMPLETED`
 with a feasible score and an `unassignedRides` KPI of 0. `SubmitHttpSuite` does the same in one JVM:
 
