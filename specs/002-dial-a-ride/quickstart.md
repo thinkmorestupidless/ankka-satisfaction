@@ -21,7 +21,7 @@ sbt 'dialARide/testOnly *CommitmentsSuite'   # story 2
 sbt 'dialARide/testOnly *WeightsSuite'       # story 3
 sbt 'dialARide/testOnly *TravelTimesSuite'   # story 4
 sbt 'dialARide/testOnly *ValidationSuite'    # story 5
-sbt 'dialARide/testOnly *ScaleSuite'         # SC-002, SC-003
+sbt 'dialARide/testOnly *ScaleSuite'         # SC-001, SC-002, SC-003
 ```
 
 ## In the service

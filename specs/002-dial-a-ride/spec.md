@@ -204,7 +204,7 @@ solved dataset and find each one the reference page lists.
 - **FR-014**: The model MUST report as errors: no vehicles; nothing to plan; a duplicate vehicle id;
   a duplicate ride id; an inverted time window; an inverted shift; a ride of no people; a route
   naming an unknown ride; a route with a drop-off before its pickup; a route with one of a ride's
-  two stops, or a stop twice; a pinned ride that names no vehicle the dataset has and is on no route; and travel times that are negative or about an unknown
+  two stops, or a stop twice; a pinned ride that names a vehicle the dataset does not have, or names none and is on no route; and travel times that are negative or about an unknown
   location, or given twice for one pair and direction.
 - **FR-015**: The model MUST report as warnings: a ride of more people than any vehicle seats; a
   ride limit shorter than the ride's direct travel time.
@@ -267,6 +267,8 @@ solved dataset and find each one the reference page lists.
 - Q: What is the demo dataset called? → A: `LANCHESTER`, as its scenario says.
 - Q: How is a pinned ride that is left unassigned still a valid input? → A: A pinned ride names its vehicle on the wire, and the output writes it.
 - Q: Is a travel time given twice for one pair and direction an error? → A: Yes, `TravelTimeDuplicate`, with its example in the scenario.
+- Q: Is a pinned ride naming a vehicle the dataset does not have an error when a route holds it? → A: Always an error. The name is ignored on a ride that is not pinned.
+- Q: Do the glossary's "pinned" and "preferred time" follow the design? → A: Both reworded: a pinned ride names its vehicle; a preferred time need not be inside the window.
 - Q: What are the ten runs of SC-005? → A: Ten random seeds, each used for both solves.
 
 ## Assumptions

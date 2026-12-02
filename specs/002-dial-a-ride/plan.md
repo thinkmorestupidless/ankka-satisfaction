@@ -52,7 +52,7 @@ estimate from coordinates.
 | A breaking change is a new version, never a change to `v1` | yes | the existing models, schemas and paths are untouched (FR-021); `dial-a-ride/v1` is new |
 | The output is accepted unchanged as input | yes | one codec for both, round-trip tested (FR-011) |
 | No termination in `baseConfig()` | yes | FR-019 |
-| Tests serialised; no test depends on how far a solve got in wall-clock time | yes | solving tests end on a step count, not a time, except the three that measure SC-001 to SC-003 |
+| Tests serialised; no test depends on how far a solve got in wall-clock time | yes | solving tests end on a step count, not a time, except the routes scenario that solves the demo for its recommended time and the three that measure SC-001 to SC-003 |
 | A page stands alone and tells no history; a new page is in `nav` and a skill | yes | `reference/dial-a-ride.md` in `mkdocs.yml` and four `pages:` lists; `docs check` enforces it |
 | The honest list | yes | `reference/limitations.md` says three models and what this one does not do |
 | No BSL on the path; no new dependency | yes | nothing is added to `project/Dependencies.scala` |
@@ -99,7 +99,7 @@ modules/models/dial-a-ride/
 │   ├── input.schema.json
 │   └── output.schema.json
 └── src/test/scala/satisfactory/models/dialaride/
-    ├── Fixtures.scala                    # small datasets by builder; the solve helper; RouteCheck
+    ├── Fixtures.scala                    # small datasets by builder; the solve helpers
     ├── RouteCheck.scala                  # SC-004: the rules, written apart from the constraints
     ├── RoutesSuite.scala                 # features/dial-a-ride/routes.feature
     ├── CommitmentsSuite.scala            # features/dial-a-ride/commitments.feature
@@ -110,7 +110,7 @@ modules/models/dial-a-ride/
     ├── ModelSuite.scala                  # round trips, the demo's validity: tests that are not scenarios
     ├── RouteSuite.scala                  # the derived route and its units
     ├── EdgeCasesSuite.scala              # the spec's edge cases that no scenario names
-    └── ScaleSuite.scala                  # SC-002, SC-003
+    └── ScaleSuite.scala                  # SC-001, SC-002, SC-003
 
 build.sbt                                 # the dialARide project; api and solver depend on it; root aggregates it
 modules/api/src/main/scala/satisfactory/api/Main.scala            # ModelCatalog.of(..., DialARide.V1)

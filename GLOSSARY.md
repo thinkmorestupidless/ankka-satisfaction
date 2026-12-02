@@ -105,7 +105,7 @@ The longest a ride may last from the end of its pickup to the start of its drop-
 Of a ride: from its pickup straight to its drop-off with no stop between.
 
 ### preferred time
-The time a ride would ideally be picked up at or dropped off at, inside its time window.
+The time a ride would ideally be picked up at or dropped off at.
 
 ### deviation
 How far a ride's pickup or drop-off is from its preferred time.
@@ -127,7 +127,7 @@ violates a hard constraint.
 Avoid: promised, confirmed, locked
 
 ### pinned
-Of a ride: fixed to the vehicle it is assigned to; the solver may not move it to another.
+Of a ride: it may only be assigned to the vehicle it names; the solver may not put it on another.
 
 ### travel time
 How long a vehicle takes from one location to another. Given by the dataset for that

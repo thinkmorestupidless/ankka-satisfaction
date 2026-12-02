@@ -37,7 +37,7 @@
 - [ ] T006 Create `M/domain/Route.java`, an immutable value of ids and figures with no `Stop` reference: the five derivation rules of research R1 and the one walk of data-model.md, giving every figure listed there
 - [ ] T007 [P] Write `T/RouteSuite.scala`: unit tests of `Route.of` on hand-built lists: a stranded drop-off is ignored, a drop-off before its pickup is placed after it, a pickup alone gets its drop-off next, waiting, late, over-limit and shift-overrun minutes each rounded up, load per leg, ride time, excess, deviation, empty driving, shift overrun, an empty route is not used
 - [ ] T008 Create a minimal `M/DialARide.java` (key `dial-a-ride`/`v1`/`ride-plans`, `baseConfig()` with no termination, the score codec), `M/DialARideCodecs.java` (decode a problem, encode a solution), a first `M/DialARideMetrics.java` (`assignedRides`, `unassignedRides`, `vehiclesUsed`, `totalDrivingTimeSeconds`), a first `M/DialARideValidation.java` (`EmptyPlan`, `NoVehicles`) and `M/solver/DialARideConstraintProvider.java` with `unassignedRide`, `minimizeTravelTime`, `vehicleSeats` and `stopEndsAfterTimeWindow`
-- [ ] T009 Create `T/RouteCheck.scala` (research R11: reads only input and output JSON and recomputes order, one vehicle per ride, loads, windows, ride limits and shifts with its own arithmetic) and `T/Fixtures.scala` (dataset builders; `solveSteps(input, weights, steps, seed)` on its own `SolverFactory` under `FULL_ASSERT`, research R9), then the spike in `T/SpikeSuite.scala`: three rides and two vehicles with one tight window and one seat limit, solved for a fixed step count, every best solution passed through `RouteCheck` and its encoded routes compared with a `Route` computed from scratch. If Timefold refuses the shape, apply the fallback of research R1 and record it there
+- [ ] T009 Create `T/RouteCheck.scala` (research R11: reads only input and output JSON and recomputes order, one vehicle per ride, loads, windows, ride limits and shifts with its own arithmetic) and `T/Fixtures.scala` (dataset builders; `solveSteps(input, weights, steps, seed)` and `continueSteps(output, weights, steps, seed)`, the second decoding through `runtime.solution`, each on its own `SolverFactory` under `FULL_ASSERT`, research R9), then the spike in `T/SpikeSuite.scala`: three rides and two vehicles with one tight window and one seat limit, solved for a fixed step count, every best solution passed through `RouteCheck` and its encoded routes compared with a `Route` computed from scratch. If Timefold refuses the shape, apply the fallback of research R1 and record it there
 
 **Checkpoint**: a ride plan solves and no solution splits a ride.
 
@@ -59,7 +59,7 @@
 - [ ] T012 [US1] Add the hard constraints `rideLongerThanLimit` and `routeEndsAfterShift` and the soft constraint `minimizeVehiclesUsed` to `M/solver/DialARideConstraintProvider.java`, and the full `CONSTRAINTS` list of `contracts/constraints.md` so far to `M/DialARide.java`, names equal to the provider's; then a rough probe, not kept as a test: 200 generated rides and 8 vehicles solved for 10 seconds, the result noted in `research.md` under R2, and the search configuration looked at now if it is far from feasible
 - [ ] T013 [US1] Complete `M/DialARideCodecs.java`: routes in the input as the starting point, `vehicle` and `arrivalTime` in the output, an output decoding to the same plan
 - [ ] T014 [US1] Create `M/DemoData.java`: `LANCHESTER` as research R8 (without travel times and preferred times until their stories), `spentLimit` `PT5S`, and return it from `demoData()`
-- [ ] T015 [US1] Make `RoutesSuite` pass; write `T/ModelSuite.scala` with "demo data is deterministic, valid against its schema, and valid for the model" and "an input decodes and encodes back to itself"
+- [ ] T015 [US1] Make `RoutesSuite` pass; write `T/ModelSuite.scala` with "demo data is deterministic, valid against its schema, and valid for the model", "an input decodes and encodes back to itself" and "the base configuration sets no termination"
 
 **Checkpoint**: story 1 stands alone.
 
@@ -87,7 +87,7 @@
 
 **Independent Test**: `sbt 'dialARide/testOnly *WeightsSuite'`.
 
-- [ ] T021 [US3] Write `T/WeightsSuite.scala`: one test per scenario and per example of `features/dial-a-ride/weights.feature`, the monotonicity ones comparing two step-count runs on each of ten seeds (research R9, SC-005); see them fail
+- [ ] T021 [US3] Write `T/WeightsSuite.scala`: one test per scenario and per example of `features/dial-a-ride/weights.feature`, on the `LANCHESTER` demo as the background's dataset of 4 vehicles and 30 rides; the monotonicity ones raise the weight tenfold and compare two step-count runs on each of ten seeds (research R9, SC-005); "a ride with no preferred time is not penalised" solves a dataset in which no ride has a preferred time and reads `totalDeviationSeconds` as 0; see them fail
 - [ ] T022 [US3] Add `preferredTime` to the schemas and codecs, and the soft constraints `minimizeRideTimeOverDirect` and `minimizeDeviationFromPreferredTime` to the provider and the list with the defaults of `contracts/constraints.md`, and the KPIs `totalExcessRideTimeSeconds` and `totalDeviationSeconds`, each equal to its constraint's unweighted penalty, to `M/DialARideMetrics.java`
 - [ ] T023 [US3] Give half of `LANCHESTER`'s rides a preferred time in `M/DemoData.java`; make `WeightsSuite` pass, including the ablation sum (SC-006) for every weight setting the suite uses
 
@@ -131,7 +131,7 @@
 ## Phase 8: Polish and the measures
 
 - [ ] T035 [P] Write `T/ScaleSuite.scala`: SC-001 (the demo as delivered, ten runs of its recommended time, each feasible with every ride assigned), SC-002 (200 rides, 8 vehicles, feasible in 10 seconds on one thread) and SC-003 (20 rides added, every earlier ride committed, feasible with every committed ride assigned in 5 seconds), on generated datasets with a fixed seed; if a measure is missed, tune the model, not the measure, and record what was done in `research.md`
-- [ ] T040 [P] Write `T/EdgeCasesSuite.scala`: the spec's edge cases no scenario names: a ride whose pickup and drop-off are one location; two rides at one location with overlapping windows; a pinned, uncommitted ride left unassigned when its vehicle is full; a drop-off window that closes before the pickup can reach it, left unassigned with no issue; a ride limit under the direct time, left unassigned
+- [ ] T040 [P] Write `T/EdgeCasesSuite.scala`: the spec's edge cases no scenario names: a ride whose pickup and drop-off are one location; two rides at one location with overlapping windows; a pinned, uncommitted ride left unassigned when its vehicle is full; a drop-off window that closes before the pickup can reach it, left unassigned with no issue; a ride limit under the direct time, left unassigned; a ride of more people than any vehicle seats, left unassigned; a route holding one stop twice is `RideSplitAcrossRoutes`; vehicles and no rides is `EmptyPlan`; a pinned ride naming an unknown vehicle is `PinnedRideWithoutVehicle` even on a route
 - [ ] T036 [P] Add the module and the third model to `README.md`, `CLAUDE.md` (the module list, the commands) and `DESIGN.md` (the catalog)
 - [ ] T037 Remove `T/SpikeSuite.scala` if `RoutesSuite` covers what it proved; run `sbt scalafmtAll scalafmtSbt`
 - [ ] T038 Run `sbt employeeScheduling/test vehicleRouting/test` and confirm nothing under their modules, schemas or pages' paths changed (SC-008, FR-021: `git diff --stat main -- modules/models/employee-scheduling modules/models/vehicle-routing` is empty)
@@ -165,13 +165,13 @@ nothing reaches a running service half-built.
 
 | Requirement | Tasks |
 |---|---|
-| FR-001 | T009, T031 |
+| FR-001 | T008, T031 |
 | FR-002 | T011, T013 |
 | FR-003 | T006, T007, T009 |
 | FR-004 | T012, T018 |
 | FR-005 | T006, T010 |
 | FR-006 | T012 |
-| FR-007 | T009, T018 |
+| FR-007 | T008, T018 |
 | FR-008 | T012, T022 |
 | FR-009 | T017, T018 |
 | FR-010 | T018, T019 |
@@ -183,12 +183,12 @@ nothing reaches a running service half-built.
 | FR-016 | T029 |
 | FR-017 | T029 |
 | FR-018 | T014 |
-| FR-019 | T009 |
+| FR-019 | T008, T015 |
 | FR-020 | T032, T033, T034 |
 | FR-021 | T038 |
 | SC-001 | T035 |
 | SC-002, SC-003 | T035 |
-| SC-004 | T008, every suite |
+| SC-004 | T009, every suite |
 | SC-005, SC-006 | T021, T023 |
 | SC-007 | T032 |
 | SC-008 | T038 |

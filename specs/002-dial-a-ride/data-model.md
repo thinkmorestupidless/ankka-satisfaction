@@ -23,7 +23,7 @@ holds them.
 | `rideLimit` | duration, optional | longest time from the end of the pickup to the start of the drop-off |
 | `committed` | boolean, default false | must be assigned in a feasible solution |
 | `pinned` | boolean, default false | may only be assigned to the vehicle it is pinned to |
-| `pinnedVehicle` | string, optional | the vehicle a pinned ride is pinned to; when absent, the one whose input route holds it; always written in the output for a pinned ride |
+| `pinnedVehicle` | string or null, optional | the vehicle a pinned ride is pinned to; when absent or null, the one whose input route holds it; one the dataset does not have is `PinnedRideWithoutVehicle`; always written in the output for a pinned ride; ignored on a ride that is not pinned |
 | `vehicle` | string or null | output only on read; ignored on input, where the routes say it |
 
 ## Stop
@@ -34,7 +34,7 @@ holds them.
 | `minStartTime`, `maxEndTime` | date-time | the time window (`TimeWindowInverted`) |
 | `serviceDuration` | duration | the time at the stop |
 | `preferredTime` | date-time, optional | what deviation is measured from; one outside the window is accepted and can never be met exactly |
-| `arrivalTime` | date-time or null | output: when the vehicle reaches the stop |
+| `arrivalTime` | date-time | output: when the vehicle reaches the stop; absent on an unassigned ride |
 
 ## Travel times
 

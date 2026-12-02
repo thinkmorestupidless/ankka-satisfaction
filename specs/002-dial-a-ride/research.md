@@ -73,8 +73,10 @@ it promised.
 ## R4. Pinning is a hard constraint, not Timefold's pin
 
 **Decision**: a ride has `pinned: true|false` and an optional `pinnedVehicle`. The vehicle a pinned
-ride is pinned to is the one `pinnedVehicle` names, or else the one whose input route holds it;
-`PinnedRideWithoutVehicle` when it names none the dataset has and is on no route. Both decoders
+ride is pinned to is the one `pinnedVehicle` names, or else, when it names none, the one whose input
+route holds it. `PinnedRideWithoutVehicle` when it names a vehicle the dataset does not have,
+wherever the ride sits, or names none and is on no route. `pinnedVehicle` on a ride that is not
+pinned is ignored and not written back. Both decoders
 resolve it, and the output always writes `pinnedVehicle` for a pinned ride, so an output with a
 pinned ride left unassigned is still a valid input (FR-011). The model penalises, as the hard constraint `pinnedRideMoved`, a pinned ride assigned to any other
 vehicle. An unassigned pinned ride is not penalised by this constraint (the edge case in the spec);
@@ -126,11 +128,13 @@ is assignable with one vehicle to spare.
 
 ## R9. Tests that do not depend on the clock
 
-**Decision**: every solving test but the three that measure SC-001 to SC-003 ends on a step count
+**Decision**: every solving test ends on a step count, except the four that are about time: the routes scenario
+that solves the demo for its recommended time, and the three that measure SC-001 to SC-003. The rest end on a step count
 with a fixed random seed, so a run is reproducible. `ModelRuntime` sets neither a seed nor an
 environment mode, so `Fixtures.solveSteps` builds its own `SolverFactory` from `model.baseConfig()`
 with the seed, the step count and `FULL_ASSERT`, and takes its problem and weights from
-`ModelRuntime`. The monotonicity scenario (SC-005) compares two such runs on each of ten seeds, the
+`ModelRuntime`: `runtime.problem` for a first solve and `runtime.solution` for a continuation, so
+that disruption is measured against the plan continued from. The monotonicity scenario (SC-005) compares two such runs on each of ten seeds, the
 same seed for the default and the raised-weight solve. A heuristic gives no proof
 of monotonicity; the test fixes the dataset and step count at which it holds, and a change that
 breaks it is looked at, not retried.
@@ -158,3 +162,8 @@ its own copy of the travel time rule. Every suite passes each solution it gets t
 One window per stop (clarification 4); empty driving as a KPI only (clarification 3); no reason per
 unassigned ride; one kind of capacity; travel times fixed through the day. Each is on the
 limitations page.
+
+## Design finished
+
+2026-12-02: analyze reported nothing above LOW. Two rounds: the first found 5 high and 9 medium
+findings, the second 3 medium; every remediation was applied, and none was declined.

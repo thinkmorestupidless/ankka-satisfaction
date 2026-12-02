@@ -14,7 +14,7 @@
 | `RideUnknownInRoute` | error | a route names a ride the dataset does not have |
 | `DropoffBeforePickup` | error | a route has a ride's drop-off before its pickup |
 | `RideSplitAcrossRoutes` | error | a route has only one of a ride's two stops, or a stop twice |
-| `PinnedRideWithoutVehicle` | error | a pinned ride names no vehicle the dataset has and is on no input route |
+| `PinnedRideWithoutVehicle` | error | a pinned ride names a vehicle the dataset does not have, or names none and is on no input route |
 | `TravelTimeNegative` | error | a travel time below zero |
 | `TravelTimeUnknownLocation` | error | a travel time names a location no depot or stop has |
 | `TravelTimeDuplicate` | error | one ordered pair is given twice |
