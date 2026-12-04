@@ -26,6 +26,30 @@ object Fixtures:
 
   def at(hh: Int, mm: Int = 0): LocalDateTime = day.plusHours(hh).plusMinutes(mm)
 
+  /**
+   * One minibus of 4 seats and two rides of 4 people: the second is collected after the first is
+   * set down.
+   */
+  val seatsInput: String = """{
+      "vehicles": [
+        { "id": "bus-1", "seats": 4, "depot": [54.8215, -1.7445],
+          "shiftStart": "2026-12-07T06:00", "shiftEnd": "2026-12-07T20:00" }
+      ],
+      "rides": [
+        { "id": "r1", "people": 4,
+          "pickup":  { "location": [54.83, -1.75], "minStartTime": "2026-12-07T08:00",
+                       "maxEndTime": "2026-12-07T08:30", "serviceDuration": "PT1M" },
+          "dropOff": { "location": [54.86, -1.70], "minStartTime": "2026-12-07T08:00",
+                       "maxEndTime": "2026-12-07T09:30", "serviceDuration": "PT1M" } },
+        { "id": "r2", "people": 4, "rideLimit": "PT20M",
+          "pickup":  { "location": [54.86, -1.70], "minStartTime": "2026-12-07T11:00",
+                       "maxEndTime": "2026-12-07T11:30", "serviceDuration": "PT1M",
+                       "preferredTime": "2026-12-07T11:15" },
+          "dropOff": { "location": [54.83, -1.75], "minStartTime": "2026-12-07T11:00",
+                       "maxEndTime": "2026-12-07T12:30", "serviceDuration": "PT1M" } }
+      ]
+    }"""
+
   // ── Builders ──────────────────────────────────────────────────────────────────────────────────
 
   type Loc = (Double, Double)

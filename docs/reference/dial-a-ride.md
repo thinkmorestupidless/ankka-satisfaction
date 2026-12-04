@@ -3,7 +3,7 @@ title: Dial-a-ride
 description: The dial-a-ride model, version v1 — rides that are each a pickup and a drop-off on one vehicle; its input and output, constraints and weight fields, KPIs, validation issues, patch paths and demo dataset.
 kind: reference
 models: [dial-a-ride]
-languages: [scala]
+languages: [scala, java]
 related: [build/submit-and-poll.md, build/models.md, reference/model-api.md, reference/vehicle-routing.md]
 ---
 
@@ -73,7 +73,7 @@ and longitude pair, times are ISO-8601 local date-times and durations ISO-8601 d
 **Travel times.** For a pair of locations the dataset gives, in that direction, the model plans by the
 given duration; a time given one way says nothing about the way back. For every other pair it estimates
 from coordinates at 50 km/h along the great circle, as vehicle routing does, and a location to itself is
-zero. `from` and `to` must each be exactly the location of a depot, a pickup or a drop-off. A ride's direct
+zero; a time given from a location to itself is ignored. `from` and `to` must each be exactly the location of a depot, a pickup or a drop-off. A ride's direct
 travel time, which ride time over direct is measured against, follows the same rule.
 
 **Promises.** A consumer that has told a passenger when they will be collected marks the ride
@@ -90,40 +90,67 @@ id, or `null` when the ride is unassigned), an `arrivalTime` on both stops of ea
 opening. The output is accepted unchanged as an input, every ride starting on the vehicle it was
 assigned to, so a consumer continues a plan by adding rides to it.
 
-A test that submits a dataset to the model in memory and reads its routes:
+The model also runs in memory, without the service or a database: decode the input with the model's
+runtime, solve it with the model's own solver configuration and a time limit, and encode the result
+as the output above. The whole of it, from a test that runs it:
 
-<!-- include: modules/models/dial-a-ride/src/test/scala/satisfactory/models/dialaride/RoutesSuite.scala#seats -->
+/// tab | Scala
+
+<!-- include: modules/models/dial-a-ride/src/test/scala/satisfactory/models/dialaride/sample/scaladsl/SolveInMemory.scala#solve -->
 ```scala
-test("a seat freed at a drop-off is used by a later pickup") {
-  // One minibus of 4 seats, and two rides of 4 people: the second is collected after the first is set down.
-  val input = Json.parse("""{
-    "vehicles": [
-      { "id": "bus-1", "seats": 4, "depot": [54.8215, -1.7445],
-        "shiftStart": "2026-12-07T06:00", "shiftEnd": "2026-12-07T20:00" }
-    ],
-    "rides": [
-      { "id": "r1", "people": 4,
-        "pickup":  { "location": [54.83, -1.75], "minStartTime": "2026-12-07T08:00",
-                     "maxEndTime": "2026-12-07T08:30", "serviceDuration": "PT1M" },
-        "dropOff": { "location": [54.86, -1.70], "minStartTime": "2026-12-07T08:00",
-                     "maxEndTime": "2026-12-07T09:30", "serviceDuration": "PT1M" } },
-      { "id": "r2", "people": 4, "rideLimit": "PT20M",
-        "pickup":  { "location": [54.86, -1.70], "minStartTime": "2026-12-07T11:00",
-                     "maxEndTime": "2026-12-07T11:30", "serviceDuration": "PT1M",
-                     "preferredTime": "2026-12-07T11:15" },
-        "dropOff": { "location": [54.83, -1.75], "minStartTime": "2026-12-07T11:00",
-                     "maxEndTime": "2026-12-07T12:30", "serviceDuration": "PT1M" } }
-    ]
-  }""")
-  assertEquals(runtime.validateInput(input).asScala.toList, Nil)
-  val plan   = solveSteps(input)
-  val report = assertValid(input, plan)
-  assertEquals(
-    report.routes.find(_.vehicle == "bus-1").map(_.stops.map(_.ride).toSet),
-    Some(Set("r1", "r2"))
-  )
+import ai.timefold.solver.core.api.solver.SolverFactory
+import ai.timefold.solver.core.config.solver.termination.TerminationConfig
+import com.fasterxml.jackson.databind.JsonNode
+import satisfactory.models.dialaride.DialARide
+import satisfactory.models.dialaride.domain.RidePlan
+import satisfactory.spi.{Json, ModelRuntime}
+
+import java.time.Duration
+
+/** Plans a dial-a-ride dataset in memory, with no service and no database. */
+object SolveInMemory:
+
+  def plan(input: String, limit: Duration): JsonNode =
+    val runtime = ModelRuntime.of(DialARide.V1)
+    val problem = runtime.problem(Json.parse(input), java.util.Map.of()).asInstanceOf[RidePlan]
+    val config =
+      DialARide.V1.baseConfig().withTerminationConfig(TerminationConfig().withSpentLimit(limit))
+    val solved = SolverFactory.create[RidePlan](config).buildSolver().solve(problem)
+    runtime.encode(solved) // the output: routes, each ride's vehicle, arrival times
+```
+
+///
+
+/// tab | Java
+
+<!-- include: modules/models/dial-a-ride/src/test/java/satisfactory/models/dialaride/sample/javadsl/SolveInMemory.java#solve -->
+```java
+import ai.timefold.solver.core.api.solver.SolverFactory;
+import ai.timefold.solver.core.config.solver.termination.TerminationConfig;
+import com.fasterxml.jackson.databind.JsonNode;
+import java.time.Duration;
+import java.util.Map;
+import satisfactory.models.dialaride.DialARide;
+import satisfactory.models.dialaride.domain.RidePlan;
+import satisfactory.spi.InvalidDataset;
+import satisfactory.spi.Json;
+import satisfactory.spi.ModelRuntime;
+
+/** Plans a dial-a-ride dataset in memory, with no service and no database. */
+public final class SolveInMemory {
+
+    public static JsonNode plan(String input, Duration limit) throws InvalidDataset {
+        var runtime = ModelRuntime.of(DialARide.V1);
+        var problem = (RidePlan) runtime.problem(Json.parse(input), Map.of());
+        var config = DialARide.V1.baseConfig()
+                .withTerminationConfig(new TerminationConfig().withSpentLimit(limit));
+        RidePlan solved = SolverFactory.<RidePlan>create(config).buildSolver().solve(problem);
+        return runtime.encode(solved); // the output: routes, each ride's vehicle, arrival times
+    }
 }
 ```
+
+///
 
 ## Constraints
 
