@@ -23,7 +23,7 @@
 **Purpose**: the module exists and builds.
 
 - [X] T001 Add the `dialARide` project to `build.sbt` at `modules/models/dial-a-ride` (settings as `vehicleRouting`: `javaModule`, `dependsOn(modelSpi)`, name `satisfactory-model-dial-a-ride`, `publish / skip := true`), aggregate it in `root`, and create the source, resource and test directories of plan.md
-- [ ] T002 [P] Add `dialARide/test` to the libraries job's test step in `.github/workflows/release.yml`, beside the other two models
+- [X] T002 [P] Add `dialARide/test` to the libraries job's test step in `.github/workflows/release.yml`, beside the other two models
 
 ---
 
