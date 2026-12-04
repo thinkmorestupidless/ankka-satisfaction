@@ -13,7 +13,11 @@ import java.time.{Duration, LocalDateTime}
 import scala.jdk.CollectionConverters.*
 import scala.util.Random
 
-/** Datasets by builder, and solving that ends on a step count with a fixed seed (research R9). */
+/**
+ * Datasets by builder, and solving that ends on a count of moves evaluated with a fixed seed (research
+ * R9). Not a step count: under the model's value tabu a small dataset can reach steps that accept no
+ * move, and those are not counted.
+ */
 object Fixtures:
 
   val model   = DialARide.V1
@@ -124,17 +128,17 @@ object Fixtures:
   def problem(input: JsonNode, weights: Map[String, Long] = Map.empty): RidePlan =
     runtime.problem(input, weightsOf(weights)).asInstanceOf[RidePlan]
 
-  /** A first solve: `runtime.problem`, then a solver of its own that stops after `steps` steps. */
-  def solveSteps(input: JsonNode, weights: Map[String, Long] = Map.empty, steps: Int = 200, seed: Long = 1L): RidePlan =
-    solve(problem(input, weights), steps, seed)
+  /** A first solve: `runtime.problem`, then a solver of its own that stops after `moves` moves. */
+  def solveSteps(input: JsonNode, weights: Map[String, Long] = Map.empty, moves: Long = 20000L, seed: Long = 1L): RidePlan =
+    solve(problem(input, weights), moves, seed)
 
   /** A continuation: `runtime.solution`, so each ride remembers its vehicle, then as `solveSteps`. */
-  def continueSteps(output: JsonNode, weights: Map[String, Long] = Map.empty, steps: Int = 200, seed: Long = 1L): RidePlan =
-    solve(runtime.solution(output, weightsOf(weights)).asInstanceOf[RidePlan], steps, seed)
+  def continueSteps(output: JsonNode, weights: Map[String, Long] = Map.empty, moves: Long = 20000L, seed: Long = 1L): RidePlan =
+    solve(runtime.solution(output, weightsOf(weights)).asInstanceOf[RidePlan], moves, seed)
 
   def solve(
       problem: RidePlan,
-      steps: Int,
+      moves: Long,
       seed: Long,
       mode: EnvironmentMode = EnvironmentMode.FULL_ASSERT,
       onBest: RidePlan => Unit = _ => ()
@@ -143,7 +147,7 @@ object Fixtures:
       .baseConfig()
       .withRandomSeed(seed)
       .withEnvironmentMode(mode)
-      .withTerminationConfig(TerminationConfig().withStepCountLimit(steps))
+      .withTerminationConfig(TerminationConfig().withMoveCountLimit(moves))
     val solver = SolverFactory.create[RidePlan](config).buildSolver()
     solver.addEventListener((e: BestSolutionChangedEvent[RidePlan]) => onBest(e.getNewBestSolution))
     solver.solve(problem)

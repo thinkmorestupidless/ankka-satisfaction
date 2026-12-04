@@ -18,6 +18,8 @@ public class DialARideConstraintProvider implements ConstraintProvider {
     public static final String STOP_ENDS_AFTER_TIME_WINDOW = "stopEndsAfterTimeWindow";
     public static final String RIDE_LONGER_THAN_LIMIT = "rideLongerThanLimit";
     public static final String ROUTE_ENDS_AFTER_SHIFT = "routeEndsAfterShift";
+    public static final String COMMITTED_RIDE_UNASSIGNED = "committedRideUnassigned";
+    public static final String PINNED_RIDE_MOVED = "pinnedRideMoved";
     public static final String UNASSIGNED_RIDE = "unassignedRide";
     public static final String MINIMIZE_VEHICLES_USED = "minimizeVehiclesUsed";
     public static final String MINIMIZE_TRAVEL_TIME = "minimizeTravelTime";
@@ -29,6 +31,8 @@ public class DialARideConstraintProvider implements ConstraintProvider {
                 stopEndsAfterTimeWindow(factory),
                 rideLongerThanLimit(factory),
                 routeEndsAfterShift(factory),
+                committedRideUnassigned(factory),
+                pinnedRideMoved(factory),
                 unassignedRide(factory),
                 minimizeVehiclesUsed(factory),
                 minimizeTravelTime(factory)
@@ -63,9 +67,25 @@ public class DialARideConstraintProvider implements ConstraintProvider {
                 .asConstraint(ROUTE_ENDS_AFTER_SHIFT);
     }
 
+    Constraint committedRideUnassigned(ConstraintFactory factory) {
+        return factory.forEachIncludingUnassigned(Stop.class)
+                .filter(s -> s.isPickup() && s.getVehicle() == null && s.getRide().isCommitted())
+                .penalize(HardMediumSoftScore.ONE_HARD)
+                .asConstraint(COMMITTED_RIDE_UNASSIGNED);
+    }
+
+    /** An unassigned pinned ride is not this constraint's: it may be left out unless it is also committed. */
+    Constraint pinnedRideMoved(ConstraintFactory factory) {
+        return factory.forEach(Stop.class)
+                .filter(s -> s.isPickup() && s.getRide().isPinned() && s.getVehicle() != null
+                        && !s.getVehicle().getId().equals(s.getRide().getPinnedVehicle()))
+                .penalize(HardMediumSoftScore.ONE_HARD)
+                .asConstraint(PINNED_RIDE_MOVED);
+    }
+
     Constraint unassignedRide(ConstraintFactory factory) {
         return factory.forEachIncludingUnassigned(Stop.class)
-                .filter(s -> s.isPickup() && s.getVehicle() == null)
+                .filter(s -> s.isPickup() && s.getVehicle() == null && !s.getRide().isCommitted())
                 .penalize(HardMediumSoftScore.ONE_MEDIUM, s -> s.getRide().getPeople())
                 .asConstraint(UNASSIGNED_RIDE);
     }

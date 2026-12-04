@@ -4,6 +4,10 @@ import java.util.List;
 
 import ai.timefold.solver.core.api.domain.solution.ConstraintWeightOverrides;
 import ai.timefold.solver.core.api.score.HardMediumSoftScore;
+import ai.timefold.solver.core.config.constructionheuristic.ConstructionHeuristicPhaseConfig;
+import ai.timefold.solver.core.config.localsearch.LocalSearchPhaseConfig;
+import ai.timefold.solver.core.config.localsearch.decider.acceptor.LocalSearchAcceptorConfig;
+import ai.timefold.solver.core.config.localsearch.decider.forager.LocalSearchForagerConfig;
 import ai.timefold.solver.core.config.solver.SolverConfig;
 
 import com.fasterxml.jackson.databind.JsonNode;
@@ -45,6 +49,10 @@ public final class DialARide implements SolverModel<RidePlan, HardMediumSoftScor
                     "A ride lasts longer than its ride limit; penalised per minute over.", Level.HARD, 1),
             new ConstraintInfo("routeEndsAfterShift", "routeEndsAfterShift",
                     "A route returns to its depot after its shift ends; penalised per minute over.", Level.HARD, 1),
+            new ConstraintInfo("committedRideUnassigned", "committedRideUnassigned",
+                    "A committed ride is on no route; penalised per ride.", Level.HARD, 1),
+            new ConstraintInfo("pinnedRideMoved", "pinnedRideMoved",
+                    "A pinned ride is assigned to a vehicle other than the one it is pinned to; penalised per ride.", Level.HARD, 1),
             new ConstraintInfo("unassignedRide", "unassignedRide",
                     "A ride that is not committed is on no route; penalised per person.", Level.MEDIUM, 1),
             new ConstraintInfo("minimizeVehiclesUsed", "minimizeVehiclesUsed",
@@ -133,13 +141,22 @@ public final class DialARide implements SolverModel<RidePlan, HardMediumSoftScor
         return DemoData.ALL;
     }
 
-    /** The domain and the constraints; no termination (a request brings it). */
+    /**
+     * The domain, the constraints and the search; no termination (a request brings it). Local search is
+     * value tabu rather than Timefold's default late acceptance: moving a stranded drop-off changes no score,
+     * so the default wanders a plateau and never takes the worse step that frees a seat for a new ride
+     * (research, found during implementation).
+     */
     @Override
     public SolverConfig baseConfig() {
         return new SolverConfig()
                 .withSolutionClass(RidePlan.class)
                 .withEntityClasses(Vehicle.class, Stop.class)
-                .withConstraintProviderClass(DialARideConstraintProvider.class);
+                .withConstraintProviderClass(DialARideConstraintProvider.class)
+                .withPhases(new ConstructionHeuristicPhaseConfig(),
+                        new LocalSearchPhaseConfig()
+                                .withAcceptorConfig(new LocalSearchAcceptorConfig().withValueTabuSize(7))
+                                .withForagerConfig(new LocalSearchForagerConfig().withAcceptedCountLimit(1000)));
     }
 
     @Override

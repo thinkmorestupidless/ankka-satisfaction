@@ -179,3 +179,24 @@ the report and not analyzed again:
 - T008 and the spike needed the schema files and a solution decoder that T011, T013 and T017 created
   (T008 now writes a first pair of schemas and `decodeSolution`; T011 completes the schemas).
 - T007 was marked parallel before `Route`, which T006 creates (now after T006).
+
+## Found during implementation
+
+**The search: value tabu, not late acceptance** (2026-12-04, while building story 2). A ride added
+beside a committed ride that must move to make room (`a committed ride may move to another vehicle`)
+was never planned by Timefold's default local search. Every path to the answer passes through a
+strictly worse state (the committed ride on the farther vehicle before the new one fits), and the
+moves of stranded drop-offs (R1) change no score, so late acceptance, and simulated annealing with
+four accepted moves per step, wander that plateau instead. List ruin-and-recreate did not help: it
+reinserts what it ruined, and the ride waiting for a seat was never assigned. Value tabu (size 7,
+1,000 accepted moves per step) finds it, and on the 200-ride probe of R2 does better than the
+default in the same 10 seconds (`-112127soft` and `-110816soft` on two seeds, against `-122917soft`
+and `-121128soft`), with the demo dataset as good (2 vehicles, every ride assigned in 5 seconds).
+The phases are the model's, in `baseConfig()`; termination is still only the request's (FR-019).
+
+Two consequences. Tabu on values can, on a dataset of a handful of stops, leave a step with every
+move tabu; that step accepts nothing and is not counted, so a solver stopped by a step count never
+stops, though one stopped by time (every request) does. The fixtures of R9 therefore end on a count
+of moves evaluated (`withMoveCountLimit`), still with a fixed seed and still deterministic, not on a
+step count. And a move tabu of the same size, tried as the safer choice, did not find the committed
+ride's move.

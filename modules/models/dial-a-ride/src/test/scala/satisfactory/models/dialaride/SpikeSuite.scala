@@ -24,7 +24,7 @@ class SpikeSuite extends munit.FunSuite:
       )
     )
     val bests = List.newBuilder[(RidePlan, String)]
-    val best = solve(problem(input), steps = 300, seed = 7L, onBest = p => bests += p -> encode(p).toString)
+    val best = solve(problem(input), moves = 20000L, seed = 7L, onBest = p => bests += p -> encode(p).toString)
     val all  = bests.result() :+ (best -> encode(best).toString)
     assert(all.size > 1, "the solver improved at least once")
     all.foreach { (plan, encoded) =>

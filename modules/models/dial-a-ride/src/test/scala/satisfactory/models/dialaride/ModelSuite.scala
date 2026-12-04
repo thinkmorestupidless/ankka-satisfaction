@@ -31,7 +31,7 @@ class ModelSuite extends munit.FunSuite:
   test("an output decodes to the same plan, its routes the starting point") {
     val (vs, rs) = generated(vehicles = 2, rides = 8, seed = 21L)
     val input    = dataset(vs, rs)
-    val solved   = solveSteps(input, steps = 300)
+    val solved   = solveSteps(input, moves = 20000L)
     val output   = encode(solved)
     val resumed  = runtime.solution(output, weightsOf(Map.empty)).asInstanceOf[RidePlan]
     assertEquals(runtime.score(resumed).score(), runtime.score(solved).score())
