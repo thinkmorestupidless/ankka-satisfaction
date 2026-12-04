@@ -6,12 +6,17 @@ import satisfactory.models.dialaride.domain.{RidePlan, Route}
 import scala.concurrent.duration.DurationInt
 import scala.jdk.CollectionConverters.*
 
-/** Research R1: Timefold accepts a list of stops whose route is derived, and no state it reaches splits a ride. */
+/**
+ * Research R1: Timefold accepts a list of stops whose route is derived, and no state it reaches
+ * splits a ride.
+ */
 class SpikeSuite extends munit.FunSuite:
 
   override val munitTimeout = 2.minutes
 
-  test("three rides on two vehicles: every best solution is a valid route, and the memo is the route from scratch") {
+  test(
+    "three rides on two vehicles: every best solution is a valid route, and the memo is the route from scratch"
+  ) {
     val a = (54.83, -1.75)
     val b = (54.87, -1.70)
     val c = (54.80, -1.66)
@@ -24,14 +29,23 @@ class SpikeSuite extends munit.FunSuite:
       )
     )
     val bests = List.newBuilder[(RidePlan, String)]
-    val best = solve(problem(input), moves = 20000L, seed = 7L, onBest = p => bests += p -> encode(p).toString)
-    val all  = bests.result() :+ (best -> encode(best).toString)
+    val best = solve(
+      problem(input),
+      moves = 20000L,
+      seed = 7L,
+      onBest = p => bests += p -> encode(p).toString
+    )
+    val all = bests.result() :+ (best -> encode(best).toString)
     assert(all.size > 1, "the solver improved at least once")
     all.foreach { (plan, encoded) =>
       val report = RouteCheck(input, satisfactory.spi.Json.parse(encoded))
       assertEquals(report.structure, Nil, encoded)
       plan.getVehicles.asScala.foreach { v =>
-        assertEquals(v.route().visits(), Route.of(v).visits(), s"${v.getId}: the memo is the route from scratch")
+        assertEquals(
+          v.route().visits(),
+          Route.of(v).visits(),
+          s"${v.getId}: the memo is the route from scratch"
+        )
       }
     }
     assert(feasible(best), runtime.score(best).score())

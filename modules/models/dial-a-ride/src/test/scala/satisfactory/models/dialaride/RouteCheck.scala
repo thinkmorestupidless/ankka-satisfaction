@@ -6,21 +6,28 @@ import java.time.{Duration, LocalDateTime, ZoneOffset}
 import scala.jdk.CollectionConverters.*
 
 /**
- * The rules of a ride plan checked from the input and output JSON alone (research R11, SC-004): no domain
- * class, no constraint, and its own arithmetic and travel time rule. `structure` is what must hold of every
- * solution; `hard` is what must hold of a feasible one.
+ * The rules of a ride plan checked from the input and output JSON alone (research R11, SC-004): no
+ * domain class, no constraint, and its own arithmetic and travel time rule. `structure` is what
+ * must hold of every solution; `hard` is what must hold of a feasible one.
  */
 object RouteCheck:
 
-  final case class Made(ride: String, kind: String, arrival: Long, start: Long, end: Long, loadAfter: Int)
+  final case class Made(
+      ride: String,
+      kind: String,
+      arrival: Long,
+      start: Long,
+      end: Long,
+      loadAfter: Int
+  )
   final case class Walked(vehicle: String, stops: List[Made], leave: Long, returned: Long)
   final case class Report(structure: List[String], hard: List[String], routes: List[Walked]):
     def assigned: Set[String] = routes.flatMap(_.stops.map(_.ride)).toSet
 
-  private def secs(t: String): Long  = LocalDateTime.parse(t).toEpochSecond(ZoneOffset.UTC)
-  private def dur(d: String): Long   = Duration.parse(d).getSeconds
-  private def loc(n: JsonNode)       = (n.get(0).asDouble(), n.get(1).asDouble())
-  private def arr(n: JsonNode)       = if n == null || n.isNull then Nil else n.elements().asScala.toList
+  private def secs(t: String): Long = LocalDateTime.parse(t).toEpochSecond(ZoneOffset.UTC)
+  private def dur(d: String): Long  = Duration.parse(d).getSeconds
+  private def loc(n: JsonNode)      = (n.get(0).asDouble(), n.get(1).asDouble())
+  private def arr(n: JsonNode) = if n == null || n.isNull then Nil else n.elements().asScala.toList
   private def text(n: JsonNode, f: String) = Option(n.get(f)).filterNot(_.isNull).map(_.asText())
 
   /** The estimate, written again: great circle at 50 km/h, whole seconds, nothing to itself. */
@@ -32,13 +39,17 @@ object RouteCheck:
         (0.5 * math.cos(la) * math.sin(lo), 0.5 * math.cos(la) * math.cos(lo), 0.5 * math.sin(la))
       val (ax, ay, az) = xyz(a)
       val (bx, by, bz) = xyz(b)
-      val d            = math.sqrt((ax - bx) * (ax - bx) + (ay - by) * (ay - by) + (az - bz) * (az - bz))
-      val meters       = math.round(2 * 6371000 * math.asin(d))
+      val d      = math.sqrt((ax - bx) * (ax - bx) + (ay - by) * (ay - by) + (az - bz) * (az - bz))
+      val meters = math.round(2 * 6371000 * math.asin(d))
       math.round(meters.toDouble / 50 * 3.6)
 
-  /** The travel time rule: the dataset's own time for exactly that ordered pair, else the estimate. */
+  /**
+   * The travel time rule: the dataset's own time for exactly that ordered pair, else the estimate.
+   */
   def travel(input: JsonNode): ((Double, Double), (Double, Double)) => Long =
-    val table = arr(input.get("travelTimes")).map(t => (loc(t.get("from")), loc(t.get("to"))) -> dur(t.get("duration").asText())).toMap
+    val table = arr(input.get("travelTimes"))
+      .map(t => (loc(t.get("from")), loc(t.get("to"))) -> dur(t.get("duration").asText()))
+      .toMap
     (a, b) => if a == b then 0L else table.getOrElse((a, b), estimate(a, b))
 
   def apply(input: JsonNode, output: JsonNode): Report =
@@ -53,7 +64,9 @@ object RouteCheck:
       val seats = v.get("seats").asInt()
       val depot = loc(v.get("depot"))
       val route = arr(v.get("route")).map(s => (s.get("ride").asText(), s.get("stop").asText()))
-      route.groupBy(identity).collect { case (s, xs) if xs.size > 1 => structure += s"$id: $s twice" }
+      route.groupBy(identity).collect {
+        case (s, xs) if xs.size > 1 => structure += s"$id: $s twice"
+      }
       route.map(_._1).distinct.foreach { r =>
         if !rides.contains(r) then structure += s"$id: unknown ride $r"
         seen.get(r).foreach(other => structure += s"ride $r on $other and $id")
@@ -76,20 +89,24 @@ object RouteCheck:
         val start   = math.max(arrival, secs(stop.get("minStartTime").asText()))
         val end     = start + dur(stop.get("serviceDuration").asText())
         val people  = ride.get("people").asInt()
-        if end > secs(stop.get("maxEndTime").asText()) then hard += s"$id: $r $kind ends after its window"
+        if end > secs(stop.get("maxEndTime").asText()) then
+          hard += s"$id: $r $kind ends after its window"
         if kind == "PICKUP" then
           load += people; pickEnd(r) = end
         else
           load -= people
           text(ride, "rideLimit").foreach { limit =>
-            pickEnd.get(r).foreach(pe => if start - pe > dur(limit) then hard += s"$id: ride $r over its limit")
+            pickEnd
+              .get(r)
+              .foreach(pe => if start - pe > dur(limit) then hard += s"$id: ride $r over its limit")
           }
         if load > seats then hard += s"$id: $load aboard after $r $kind, $seats seats"
         val out = outRides.get(r).map(_.get(if kind == "PICKUP" then "pickup" else "dropOff"))
         out.flatMap(o => text(o, "arrivalTime")) match
-          case Some(a) if secs(a) != arrival => structure += s"$id: $r $kind arrives at $a, recomputed ${LocalDateTime.ofEpochSecond(arrival, 0, ZoneOffset.UTC)}"
-          case None                          => structure += s"$id: $r $kind has no arrival time"
-          case _                             => ()
+          case Some(a) if secs(a) != arrival =>
+            structure += s"$id: $r $kind arrives at $a, recomputed ${LocalDateTime.ofEpochSecond(arrival, 0, ZoneOffset.UTC)}"
+          case None => structure += s"$id: $r $kind has no arrival time"
+          case _    => ()
         t = end; at = here
         Made(r, kind, arrival, start, end, load)
       }
@@ -99,8 +116,12 @@ object RouteCheck:
     }
     outRides.foreach { (r, ride) =>
       val vehicle = text(ride, "vehicle")
-      if vehicle != seen.get(r) then structure += s"ride $r says vehicle $vehicle, routes say ${seen.get(r)}"
+      if vehicle != seen.get(r) then
+        structure += s"ride $r says vehicle $vehicle, routes say ${seen.get(r)}"
       if vehicle.isEmpty then
-        Seq("pickup", "dropOff").foreach(k => if text(ride.get(k), "arrivalTime").isDefined then structure += s"unassigned $r has an arrival")
+        Seq("pickup", "dropOff").foreach(k =>
+          if text(ride.get(k), "arrivalTime").isDefined then
+            structure += s"unassigned $r has an arrival"
+        )
     }
     Report(structure.result(), hard.result(), walked)

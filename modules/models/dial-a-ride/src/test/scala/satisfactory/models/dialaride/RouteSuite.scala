@@ -23,14 +23,39 @@ class RouteSuite extends munit.FunSuite:
       close: LocalDateTime = day.plusDays(1),
       service: Long = 0,
       preferred: LocalDateTime = null
-  ) = StopDetails(location, tt.indexOf(location), open, close, Duration.ofSeconds(service), preferred)
+  ) =
+    StopDetails(location, tt.indexOf(location), open, close, Duration.ofSeconds(service), preferred)
 
-  private def ride(id: String, people: Int = 1, pickup: StopDetails = stop(), dropOff: StopDetails = stop(), limit: Duration = null) =
-    val r = Ride(id, people, pickup, dropOff, limit, false, false, null, null, tt.seconds(pickup.location(), dropOff.location()))
+  private def ride(
+      id: String,
+      people: Int = 1,
+      pickup: StopDetails = stop(),
+      dropOff: StopDetails = stop(),
+      limit: Duration = null
+  ) =
+    val r = Ride(
+      id,
+      people,
+      pickup,
+      dropOff,
+      limit,
+      false,
+      false,
+      null,
+      null,
+      tt.seconds(pickup.location(), dropOff.location())
+    )
     (Stop(r, PICKUP), Stop(r, DROP_OFF))
 
   private def route(list: Stop*)(seats: Int = 8, shiftEnd: LocalDateTime = day.plusDays(1)) =
-    Route.of(list.asJava, tt.indexOf(depot), StopDetails.seconds(day), StopDetails.seconds(shiftEnd), seats, tt)
+    Route.of(
+      list.asJava,
+      tt.indexOf(depot),
+      StopDetails.seconds(day),
+      StopDetails.seconds(shiftEnd),
+      seats,
+      tt
+    )
 
   private def order(r: Route) = r.visits().asScala.toList.map(v => s"${v.ride()}:${v.kind()}")
 
@@ -52,12 +77,16 @@ class RouteSuite extends munit.FunSuite:
   test("a pickup alone gets its drop-off next") {
     val (p1, _)  = ride("r1")
     val (p2, d2) = ride("r2")
-    assertEquals(order(route(p1, p2, d2)()), List("r1:PICKUP", "r1:DROP_OFF", "r2:PICKUP", "r2:DROP_OFF"))
+    assertEquals(
+      order(route(p1, p2, d2)()),
+      List("r1:PICKUP", "r1:DROP_OFF", "r2:PICKUP", "r2:DROP_OFF")
+    )
   }
 
   test("a vehicle that arrives before a window opens waits") {
-    val (p, d) = ride("r1", pickup = stop(location = north, open = at(8, 0)), dropOff = stop(location = north))
-    val v      = route(p, d)().visits().get(0)
+    val (p, d) =
+      ride("r1", pickup = stop(location = north, open = at(8, 0)), dropOff = stop(location = north))
+    val v = route(p, d)().visits().get(0)
     assertEquals(v.arrival(), StopDetails.seconds(day) + leg)
     assertEquals(v.start(), StopDetails.seconds(at(8, 0)))
   }
@@ -69,7 +98,8 @@ class RouteSuite extends munit.FunSuite:
   }
 
   test("minutes over the ride limit are rounded up per ride") {
-    val (p, d) = ride("r1", pickup = stop(), dropOff = stop(location = north), limit = Duration.ZERO)
+    val (p, d) =
+      ride("r1", pickup = stop(), dropOff = stop(location = north), limit = Duration.ZERO)
     assertEquals(route(p, d)().overLimitMinutes(), (leg + 59) / 60)
   }
 
@@ -100,7 +130,12 @@ class RouteSuite extends munit.FunSuite:
   }
 
   test("deviation from a preferred time is counted per person, either side") {
-    val (p, d) = ride("r1", people = 2, pickup = stop(open = at(8, 0), preferred = at(8, 10)), dropOff = stop(preferred = at(7, 50)))
+    val (p, d) = ride(
+      "r1",
+      people = 2,
+      pickup = stop(open = at(8, 0), preferred = at(8, 10)),
+      dropOff = stop(preferred = at(7, 50))
+    )
     assertEquals(route(p, d)().deviationPersonSeconds(), 2 * (600L + 600L))
   }
 

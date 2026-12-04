@@ -7,7 +7,9 @@ import java.time.Duration
 import scala.concurrent.duration.DurationInt
 import scala.jdk.CollectionConverters.*
 
-/** features/dial-a-ride/validation.feature: one test per scenario, and per example of an outline. */
+/**
+ * features/dial-a-ride/validation.feature: one test per scenario, and per example of an outline.
+ */
 class ValidationSuite extends munit.FunSuite:
 
   override val munitTimeout = 2.minutes
@@ -28,12 +30,36 @@ class ValidationSuite extends munit.FunSuite:
       ("no rides and no vehicles", "EmptyPlan", () => dataset(Nil, Nil)),
       ("two vehicles with one id", "DuplicateVehicleId", () => dataset(Seq(bus, bus), Seq(ride))),
       ("two rides with one id", "DuplicateRideId", () => dataset(Seq(bus), Seq(ride, ride))),
-      ("a time window that closes before it opens", "TimeWindowInverted", () => dataset(Seq(bus), Seq(ride.copy(pickup = S(a, at(9), at(8)))))),
-      ("a shift that ends before it starts", "ShiftInverted", () => dataset(Seq(bus.copy(shiftEnd = at(5))), Seq(ride))),
-      ("a ride with no people", "RideWithoutDemand", () => dataset(Seq(bus), Seq(ride.copy(people = 0)))),
-      ("a route naming a ride the dataset does not have", "RideUnknownInRoute", () => dataset(Seq(bus.copy(route = List("ghost" -> "PICKUP"))), Seq(ride))),
-      ("a route with a ride's drop-off before its pickup", "DropoffBeforePickup", () => dataset(Seq(bus.copy(route = List("r1" -> "DROP_OFF", "r1" -> "PICKUP"))), Seq(ride))),
-      ("a route with only one of a ride's two stops", "RideSplitAcrossRoutes", () => dataset(Seq(bus.copy(route = List("r1" -> "PICKUP"))), Seq(ride)))
+      (
+        "a time window that closes before it opens",
+        "TimeWindowInverted",
+        () => dataset(Seq(bus), Seq(ride.copy(pickup = S(a, at(9), at(8)))))
+      ),
+      (
+        "a shift that ends before it starts",
+        "ShiftInverted",
+        () => dataset(Seq(bus.copy(shiftEnd = at(5))), Seq(ride))
+      ),
+      (
+        "a ride with no people",
+        "RideWithoutDemand",
+        () => dataset(Seq(bus), Seq(ride.copy(people = 0)))
+      ),
+      (
+        "a route naming a ride the dataset does not have",
+        "RideUnknownInRoute",
+        () => dataset(Seq(bus.copy(route = List("ghost" -> "PICKUP"))), Seq(ride))
+      ),
+      (
+        "a route with a ride's drop-off before its pickup",
+        "DropoffBeforePickup",
+        () => dataset(Seq(bus.copy(route = List("r1" -> "DROP_OFF", "r1" -> "PICKUP"))), Seq(ride))
+      ),
+      (
+        "a route with only one of a ride's two stops",
+        "RideSplitAcrossRoutes",
+        () => dataset(Seq(bus.copy(route = List("r1" -> "PICKUP"))), Seq(ride))
+      )
     )
   do
     test(s"$invalid: $thatHas") {
@@ -45,8 +71,16 @@ class ValidationSuite extends munit.FunSuite:
   private val warned = "a dataset that can be planned only in part is valid with a warning"
 
   for (thatHas, issue, input) <- Seq[(String, String, () => JsonNode)](
-      ("a ride of more people than any vehicle has seats", "DemandOverAnyCapacity", () => dataset(Seq(bus.copy(seats = 2)), Seq(ride.copy(people = 3)))),
-      ("a ride whose direct travel time is over its ride limit", "RideLimitUnderDirect", () => dataset(Seq(bus), Seq(ride.copy(limit = Some(Duration.ofMinutes(1))))))
+      (
+        "a ride of more people than any vehicle has seats",
+        "DemandOverAnyCapacity",
+        () => dataset(Seq(bus.copy(seats = 2)), Seq(ride.copy(people = 3)))
+      ),
+      (
+        "a ride whose direct travel time is over its ride limit",
+        "RideLimitUnderDirect",
+        () => dataset(Seq(bus), Seq(ride.copy(limit = Some(Duration.ofMinutes(1)))))
+      )
     )
   do
     test(s"$warned: $thatHas") {
@@ -80,5 +114,8 @@ class ValidationSuite extends munit.FunSuite:
     assertEquals(m.get("rides").asInt(), 20)
     assertEquals(m.get("people").asInt(), rs.map(_.people).sum)
     assertEquals(m.get("seats").asInt(), vs.map(_.seats).sum)
-    assertEquals(model.inputMetricDescriptors().asScala.map(_.id()).toList, List("vehicles", "rides", "people", "seats"))
+    assertEquals(
+      model.inputMetricDescriptors().asScala.map(_.id()).toList,
+      List("vehicles", "rides", "people", "seats")
+    )
   }

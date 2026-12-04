@@ -37,7 +37,11 @@ class ModelSuite extends munit.FunSuite:
     assertEquals(runtime.score(resumed).score(), runtime.score(solved).score())
     assertEquals(Json.string(encode(resumed)), Json.string(output))
     val asProblem = problem(output)
-    assertEquals(runtime.score(asProblem).score(), runtime.score(solved).score(), "a problem keeps its routes too")
+    assertEquals(
+      runtime.score(asProblem).score(),
+      runtime.score(solved).score(),
+      "a problem keeps its routes too"
+    )
   }
 
   test("an output with a pinned ride left unassigned is a valid input") {
@@ -45,7 +49,9 @@ class ModelSuite extends munit.FunSuite:
     val b = (54.86, -1.70)
     // The pinned ride is on bus-1's route, and a ride of more people at the same time takes its place.
     val input = dataset(
-      Seq(V("bus-1", seats = 4, depot = a, route = List("pinned" -> "PICKUP", "pinned" -> "DROP_OFF"))),
+      Seq(
+        V("bus-1", seats = 4, depot = a, route = List("pinned" -> "PICKUP", "pinned" -> "DROP_OFF"))
+      ),
       Seq(
         R("pinned", S(a, at(8), at(8, 5)), S(b, at(8), at(8, 20)), people = 2, pinned = true),
         R("four", S(a, at(8), at(8, 5)), S(b, at(8), at(8, 20)), people = 4)

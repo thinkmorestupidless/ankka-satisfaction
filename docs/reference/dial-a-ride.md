@@ -118,7 +118,10 @@ test("a seat freed at a drop-off is used by a later pickup") {
   assertEquals(runtime.validateInput(input).asScala.toList, Nil)
   val plan   = solveSteps(input)
   val report = assertValid(input, plan)
-  assertEquals(report.routes.find(_.vehicle == "bus-1").map(_.stops.map(_.ride).toSet), Some(Set("r1", "r2")))
+  assertEquals(
+    report.routes.find(_.vehicle == "bus-1").map(_.stops.map(_.ride).toSet),
+    Some(Set("r1", "r2"))
+  )
 }
 ```
 

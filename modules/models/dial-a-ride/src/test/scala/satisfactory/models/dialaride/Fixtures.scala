@@ -14,9 +14,9 @@ import scala.jdk.CollectionConverters.*
 import scala.util.Random
 
 /**
- * Datasets by builder, and solving that ends on a count of moves evaluated with a fixed seed (research
- * R9). Not a step count: under the model's value tabu a small dataset can reach steps that accept no
- * move, and those are not counted.
+ * Datasets by builder, and solving that ends on a count of moves evaluated with a fixed seed
+ * (research R9). Not a step count: under the model's value tabu a small dataset can reach steps
+ * that accept no move, and those are not counted.
  */
 object Fixtures:
 
@@ -102,13 +102,20 @@ object Fixtures:
     root
 
   /**
-   * Rides that all fit: places within a few kilometres of Lanchester, a pickup window of 30 minutes in
-   * the day, a drop-off window an hour wider, shifts of fourteen hours.
+   * Rides that all fit: places within a few kilometres of Lanchester, a pickup window of 30 minutes
+   * in the day, a drop-off window an hour wider, shifts of fourteen hours.
    */
-  def generated(vehicles: Int, rides: Int, seed: Long, idPrefix: String = "r", from: Int = 7, to: Int = 17): (Seq[V], Seq[R]) =
-    val random = Random(seed)
+  def generated(
+      vehicles: Int,
+      rides: Int,
+      seed: Long,
+      idPrefix: String = "r",
+      from: Int = 7,
+      to: Int = 17
+  ): (Seq[V], Seq[R]) =
+    val random       = Random(seed)
     def place(): Loc = (54.78 + random.nextDouble() * 0.10, -1.82 + random.nextDouble() * 0.16)
-    val vs = (1 to vehicles).map(i => V(s"bus-$i"))
+    val vs           = (1 to vehicles).map(i => V(s"bus-$i"))
     val rs = (1 to rides).map { i =>
       val open = at(from).plusMinutes(random.nextInt((to - from) * 60))
       R(
@@ -129,11 +136,23 @@ object Fixtures:
     runtime.problem(input, weightsOf(weights)).asInstanceOf[RidePlan]
 
   /** A first solve: `runtime.problem`, then a solver of its own that stops after `moves` moves. */
-  def solveSteps(input: JsonNode, weights: Map[String, Long] = Map.empty, moves: Long = 20000L, seed: Long = 1L): RidePlan =
+  def solveSteps(
+      input: JsonNode,
+      weights: Map[String, Long] = Map.empty,
+      moves: Long = 20000L,
+      seed: Long = 1L
+  ): RidePlan =
     solve(problem(input, weights), moves, seed)
 
-  /** A continuation: `runtime.solution`, so each ride remembers its vehicle, then as `solveSteps`. */
-  def continueSteps(output: JsonNode, weights: Map[String, Long] = Map.empty, moves: Long = 20000L, seed: Long = 1L): RidePlan =
+  /**
+   * A continuation: `runtime.solution`, so each ride remembers its vehicle, then as `solveSteps`.
+   */
+  def continueSteps(
+      output: JsonNode,
+      weights: Map[String, Long] = Map.empty,
+      moves: Long = 20000L,
+      seed: Long = 1L
+  ): RidePlan =
     solve(runtime.solution(output, weightsOf(weights)).asInstanceOf[RidePlan], moves, seed)
 
   def solve(
@@ -152,7 +171,10 @@ object Fixtures:
     solver.addEventListener((e: BestSolutionChangedEvent[RidePlan]) => onBest(e.getNewBestSolution))
     solver.solve(problem)
 
-  /** A solve for a wall-clock time, as a request would ask: only the scenarios and measures about time use it. */
+  /**
+   * A solve for a wall-clock time, as a request would ask: only the scenarios and measures about
+   * time use it.
+   */
   def solveFor(
       input: JsonNode,
       limit: Duration,
@@ -160,9 +182,13 @@ object Fixtures:
       seed: Long = 0L,
       continuation: Boolean = false
   ): RidePlan =
-    val config = model.baseConfig().withRandomSeed(seed).withTerminationConfig(TerminationConfig().withSpentLimit(limit))
+    val config = model
+      .baseConfig()
+      .withRandomSeed(seed)
+      .withTerminationConfig(TerminationConfig().withSpentLimit(limit))
     val start =
-      if continuation then runtime.solution(input, weightsOf(weights)).asInstanceOf[RidePlan] else problem(input, weights)
+      if continuation then runtime.solution(input, weightsOf(weights)).asInstanceOf[RidePlan]
+      else problem(input, weights)
     SolverFactory.create[RidePlan](config).buildSolver().solve(start)
 
   // ── Reading a solution ────────────────────────────────────────────────────────────────────────

@@ -4,9 +4,9 @@ import java.nio.file.{Files, Path, Paths}
 import scala.jdk.CollectionConverters.*
 
 /**
- * Research R10: every scenario of `features/dial-a-ride/` has a test of its name in its feature's suite
- * (an outline: its title, a colon, and the first cell of each example), and every test of those suites
- * names a scenario.
+ * Research R10: every scenario of `features/dial-a-ride/` has a test of its name in its feature's
+ * suite (an outline: its title, a colon, and the first cell of each example), and every test of
+ * those suites names a scenario.
  */
 class ScenarioCoverageSuite extends munit.FunSuite:
 
@@ -45,7 +45,13 @@ class ScenarioCoverageSuite extends munit.FunSuite:
     names.result()
 
   test("every feature file of the model has a suite") {
-    val files = Files.list(features).iterator().asScala.map(_.getFileName.toString).filter(_.endsWith(".feature")).toSet
+    val files = Files
+      .list(features)
+      .iterator()
+      .asScala
+      .map(_.getFileName.toString)
+      .filter(_.endsWith(".feature"))
+      .toSet
     assertEquals(files, suites.keySet)
   }
 
@@ -55,6 +61,10 @@ class ScenarioCoverageSuite extends munit.FunSuite:
       assert(wanted.nonEmpty, s"$file has no scenarios")
       val tests = suite.munitTests().map(_.name).toList
       assertEquals(wanted.filterNot(tests.contains), Nil, s"scenarios of $file without a test")
-      assertEquals(tests.filterNot(wanted.contains), Nil, s"tests of ${suite.getClass.getSimpleName} naming no scenario")
+      assertEquals(
+        tests.filterNot(wanted.contains),
+        Nil,
+        s"tests of ${suite.getClass.getSimpleName} naming no scenario"
+      )
     }
   }

@@ -12,7 +12,10 @@ class RoutesSuite extends munit.FunSuite:
 
   override val munitTimeout = 3.minutes
 
-  private def assertValid(input: com.fasterxml.jackson.databind.JsonNode, plan: domain.RidePlan): RouteCheck.Report =
+  private def assertValid(
+      input: com.fasterxml.jackson.databind.JsonNode,
+      plan: domain.RidePlan
+  ): RouteCheck.Report =
     val report = check(input, plan)
     assertEquals(report.structure, Nil)
     assert(feasible(plan), runtime.score(plan).score())
@@ -20,7 +23,13 @@ class RoutesSuite extends munit.FunSuite:
     report
 
   private def unassigned(plan: domain.RidePlan): Set[String] =
-    encode(plan).get("rides").elements().asScala.filter(_.get("vehicle").isNull).map(_.get("id").asText()).toSet
+    encode(plan)
+      .get("rides")
+      .elements()
+      .asScala
+      .filter(_.get("vehicle").isNull)
+      .map(_.get("id").asText())
+      .toSet
 
   test("a solved dataset puts each ride's pickup and drop-off on one vehicle, pickup first") {
     val (vs, rs) = generated(vehicles = 3, rides = 20, seed = 11L)
@@ -31,7 +40,10 @@ class RoutesSuite extends munit.FunSuite:
     report.routes.foreach { r =>
       val order = r.stops.map(s => (s.ride, s.kind))
       r.stops.map(_.ride).distinct.foreach { ride =>
-        assert(order.indexOf((ride, "PICKUP")) < order.indexOf((ride, "DROP_OFF")), s"$ride on ${r.vehicle}")
+        assert(
+          order.indexOf((ride, "PICKUP")) < order.indexOf((ride, "DROP_OFF")),
+          s"$ride on ${r.vehicle}"
+        )
       }
     }
   }
@@ -45,7 +57,11 @@ class RoutesSuite extends munit.FunSuite:
     val plan   = solveSteps(input, moves = 20000L)
     val report = assertValid(input, plan)
     assertEquals(report.assigned, Set("r1", "r2", "r3"))
-    report.routes.foreach(r => r.stops.foreach(s => assert(s.loadAfter <= 4, s"${r.vehicle} after ${s.ride} ${s.kind}: ${s.loadAfter}")))
+    report.routes.foreach(r =>
+      r.stops.foreach(s =>
+        assert(s.loadAfter <= 4, s"${r.vehicle} after ${s.ride} ${s.kind}: ${s.loadAfter}")
+      )
+    )
   }
 
   // docs:start seats
@@ -73,7 +89,10 @@ class RoutesSuite extends munit.FunSuite:
     assertEquals(runtime.validateInput(input).asScala.toList, Nil)
     val plan   = solveSteps(input)
     val report = assertValid(input, plan)
-    assertEquals(report.routes.find(_.vehicle == "bus-1").map(_.stops.map(_.ride).toSet), Some(Set("r1", "r2")))
+    assertEquals(
+      report.routes.find(_.vehicle == "bus-1").map(_.stops.map(_.ride).toSet),
+      Some(Set("r1", "r2"))
+    )
   }
   // docs:end seats
 
@@ -82,29 +101,47 @@ class RoutesSuite extends munit.FunSuite:
     val input    = dataset(vs, rs)
     val plan     = solveSteps(input, moves = 20000L)
     val report   = assertValid(input, plan)
-    val windows  = rs.flatMap(r => Seq((r.id, "PICKUP") -> r.pickup, (r.id, "DROP_OFF") -> r.dropOff)).toMap
+    val windows =
+      rs.flatMap(r => Seq((r.id, "PICKUP") -> r.pickup, (r.id, "DROP_OFF") -> r.dropOff)).toMap
     report.routes.flatMap(_.stops).foreach { s =>
       val w = windows((s.ride, s.kind))
-      assert(s.start >= w.open.toEpochSecond(java.time.ZoneOffset.UTC), s"${s.ride} ${s.kind} starts early")
-      assert(s.end <= w.close.toEpochSecond(java.time.ZoneOffset.UTC), s"${s.ride} ${s.kind} ends late")
+      assert(
+        s.start >= w.open.toEpochSecond(java.time.ZoneOffset.UTC),
+        s"${s.ride} ${s.kind} starts early"
+      )
+      assert(
+        s.end <= w.close.toEpochSecond(java.time.ZoneOffset.UTC),
+        s"${s.ride} ${s.kind} ends late"
+      )
     }
   }
 
   test("a vehicle waits when it reaches a stop before its window opens") {
-    val near  = (54.825, -1.745)
-    val input = dataset(Seq(V("bus-1")), Seq(R("r1", S(near, at(10), at(10, 30)), S(lanchester, at(10), at(11)))))
-    val plan  = solveSteps(input, moves = 20000L)
-    val stop  = assertValid(input, plan).routes.flatMap(_.stops).find(_.kind == "PICKUP").get
+    val near = (54.825, -1.745)
+    val input = dataset(
+      Seq(V("bus-1")),
+      Seq(R("r1", S(near, at(10), at(10, 30)), S(lanchester, at(10), at(11))))
+    )
+    val plan = solveSteps(input, moves = 20000L)
+    val stop = assertValid(input, plan).routes.flatMap(_.stops).find(_.kind == "PICKUP").get
     assert(stop.arrival < stop.start, "the vehicle arrived early")
     assertEquals(stop.start, at(10).toEpochSecond(java.time.ZoneOffset.UTC))
   }
 
   test("no ride lasts longer than its ride limit") {
     val (vs, rs) = generated(vehicles = 3, rides = 15, seed = 13L)
-    val limited  = rs.map(r => r.copy(limit = Some(Duration.ofMinutes(1).plusSeconds(RouteCheck.estimate(r.pickup.location, r.dropOff.location)))))
-    val input    = dataset(vs, limited)
-    val plan     = solveSteps(input, moves = 20000L)
-    val report   = assertValid(input, plan)
+    val limited = rs.map(r =>
+      r.copy(limit =
+        Some(
+          Duration
+            .ofMinutes(1)
+            .plusSeconds(RouteCheck.estimate(r.pickup.location, r.dropOff.location))
+        )
+      )
+    )
+    val input  = dataset(vs, limited)
+    val plan   = solveSteps(input, moves = 20000L)
+    val report = assertValid(input, plan)
     report.routes.foreach { r =>
       r.stops.filter(_.kind == "DROP_OFF").foreach { d =>
         val p     = r.stops.find(s => s.ride == d.ride && s.kind == "PICKUP").get
@@ -117,13 +154,16 @@ class RoutesSuite extends munit.FunSuite:
   test("every route starts and ends at its vehicle's depot inside its shift") {
     val (vs, rs) = generated(vehicles = 4, rides = 12, seed = 14L, from = 9, to = 12)
     // Some rides end too near the end of the shift to be made; the shift, not the windows, forbids them.
-    val shifts   = vs.map(_.copy(shiftStart = at(8), shiftEnd = at(12)))
-    val input    = dataset(shifts, rs)
-    val plan     = solveSteps(input, moves = 20000L)
-    val report   = assertValid(input, plan)
+    val shifts = vs.map(_.copy(shiftStart = at(8), shiftEnd = at(12)))
+    val input  = dataset(shifts, rs)
+    val plan   = solveSteps(input, moves = 20000L)
+    val report = assertValid(input, plan)
     report.routes.filter(_.stops.nonEmpty).foreach { r =>
       assert(r.leave >= at(8).toEpochSecond(java.time.ZoneOffset.UTC), s"${r.vehicle} leaves early")
-      assert(r.returned <= at(12).toEpochSecond(java.time.ZoneOffset.UTC), s"${r.vehicle} returns late")
+      assert(
+        r.returned <= at(12).toEpochSecond(java.time.ZoneOffset.UTC),
+        s"${r.vehicle} returns late"
+      )
     }
   }
 
@@ -139,15 +179,19 @@ class RoutesSuite extends munit.FunSuite:
 
   test("leaving a ride unassigned is worse than any amount of driving") {
     // Pickups far from the depot, each needing a long drive out and back.
-    val far   = (55.30, -1.60)
-    val input = dataset(Seq(V("bus-1"), V("bus-2")), (1 to 4).map(i => R(s"r$i", S(far, at(9 + i), at(10 + i)), S(far, at(9 + i), at(12 + i)))))
-    val plan  = solveSteps(input, moves = 20000L)
+    val far = (55.30, -1.60)
+    val input = dataset(
+      Seq(V("bus-1"), V("bus-2")),
+      (1 to 4).map(i => R(s"r$i", S(far, at(9 + i), at(10 + i)), S(far, at(9 + i), at(12 + i))))
+    )
+    val plan = solveSteps(input, moves = 20000L)
     assertValid(input, plan)
     assertEquals(unassigned(plan), Set.empty[String])
   }
 
   test("the demo dataset solves feasibly in its recommended time") {
-    val demo  = model.demoData().asScala.find(_.id() == "LANCHESTER").getOrElse(fail("no LANCHESTER demo"))
+    val demo =
+      model.demoData().asScala.find(_.id() == "LANCHESTER").getOrElse(fail("no LANCHESTER demo"))
     val input = demo.input().get()
     val plan  = solveFor(input, Duration.parse(demo.config().get("spentLimit")))
     assertValid(input, plan)
