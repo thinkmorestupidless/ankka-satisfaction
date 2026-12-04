@@ -71,3 +71,21 @@ class ModelSuite extends munit.FunSuite:
       assert(e.getValue.isNumber, s"${e.getKey} is ${e.getValue.getNodeType}")
     }
   }
+
+  test(
+    "what decoding found is reported for a solver's clone of the plan, not only the decoded plan"
+  ) {
+    val (a, b) = ((54.83, -1.75), (54.86, -1.70))
+    val input = dataset(
+      Seq(V("bus-1")),
+      Seq(R("r1", S(a), S(b))),
+      Seq(TT(a, b, java.time.Duration.ofMinutes(5)), TT(a, b, java.time.Duration.ofMinutes(6)))
+    )
+    val decoded = problem(input)
+    val clone   = solve(decoded, moves = 200L, seed = 1L)
+    assert(clone ne decoded, "the solver returns its own clone")
+    assertEquals(
+      runtime.validate(clone).issues().asScala.map(_.code()).toList,
+      List("TravelTimeDuplicate")
+    )
+  }
