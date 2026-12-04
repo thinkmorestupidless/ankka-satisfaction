@@ -6,6 +6,7 @@ pages:
   - concepts/models-and-datasets.md
   - reference/employee-scheduling.md
   - reference/vehicle-routing.md
+  - reference/dial-a-ride.md
   - reference/dataset-lifecycle.md
   - reference/limitations.md
 ---
@@ -53,7 +54,8 @@ no ankka, no HTTP, no Scala. Registration is explicit in `ModelCatalog.of(...)`;
 ## Before writing
 
 - What is the planning entity, the planning variable, and the value range? Timefold's quickstarts are
-  the pattern; the two models in the repository are ports of them.
+  the pattern; employee scheduling and vehicle routing are ports of them. Dial-a-ride is not: its
+  vehicles hold a list of stops, and the route each one drives is derived from that list.
 - Which fields of the input are facts, which are assignments to keep, and which is the pin?
 - Which constraints are hard, and is a medium level needed (vehicle routing uses one for unassigned
   visits)?

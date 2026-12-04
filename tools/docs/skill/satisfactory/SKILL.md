@@ -21,6 +21,7 @@ pages:
   - reference/configuration.md
   - reference/employee-scheduling.md
   - reference/vehicle-routing.md
+  - reference/dial-a-ride.md
   - reference/divergences.md
   - reference/limitations.md
   - reference/glossary.md
@@ -64,7 +65,8 @@ workers that pull datasets and solve them with Timefold Solver Community.
 
 - Which API is the question about: the model API (`/api/models/{model}/{version}`) or the platform
   API (`/api/platform/v1`)? The credential and the reference page differ.
-- Which model? `employee-scheduling` submits `schedules`; `vehicle-routing` submits `route-plans`.
+- Which model? `employee-scheduling` submits `schedules`; `vehicle-routing` submits `route-plans`;
+  `dial-a-ride` submits `ride-plans`.
   Each has its own constraints, weight fields, KPIs and issue codes on its reference page.
 - Is the question about running it (`get-started/run-locally.md`, `deploy/`) or calling it
   (`reference/model-api.md`)?
