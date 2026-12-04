@@ -134,7 +134,7 @@
 - [X] T040 [P] Write `T/EdgeCasesSuite.scala`: the spec's edge cases no scenario names: a ride whose pickup and drop-off are one location; two rides at one location with overlapping windows; a pinned, uncommitted ride left unassigned when its vehicle is full; a drop-off window that closes before the pickup can reach it, left unassigned with no issue; a ride limit under the direct time, left unassigned; a ride of more people than any vehicle seats, left unassigned; a route holding one stop twice is `RideSplitAcrossRoutes`; vehicles and no rides is `EmptyPlan`; a pinned ride naming an unknown vehicle is `PinnedRideWithoutVehicle` even on a route
 - [X] T036 [P] Add the module and the third model to `README.md`, `CLAUDE.md` (the module list, the commands) and `DESIGN.md` (the catalog)
 - [X] T037 Remove `T/SpikeSuite.scala` if `RoutesSuite` covers what it proved; run `sbt scalafmtAll scalafmtSbt` (kept: only the spike compares every best solution's memoised route with one derived from scratch; formatting kept to the new module, since scalafmt also rewrites files this feature must not touch)
-- [ ] T038 Run `sbt employeeScheduling/test vehicleRouting/test` and confirm nothing under their modules, schemas or pages' paths changed (SC-008, FR-021: `git diff --stat main -- modules/models/employee-scheduling modules/models/vehicle-routing` is empty)
+- [X] T038 Run `sbt employeeScheduling/test vehicleRouting/test` and confirm nothing under their modules, schemas or pages' paths changed (SC-008, FR-021: `git diff --stat main -- modules/models/employee-scheduling modules/models/vehicle-routing` is empty)
 - [ ] T039 Run `just check`, `just docs` and `sbt test`, and walk `quickstart.md` end to end, correcting it where it is wrong
 
 ---
