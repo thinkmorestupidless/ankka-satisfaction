@@ -1,6 +1,7 @@
 package satisfactory.models.dialaride
 
 import satisfactory.models.dialaride.Fixtures.*
+import satisfactory.spi.Json
 
 import java.time.Duration
 import scala.concurrent.duration.DurationInt
@@ -47,19 +48,34 @@ class RoutesSuite extends munit.FunSuite:
     report.routes.foreach(r => r.stops.foreach(s => assert(s.loadAfter <= 4, s"${r.vehicle} after ${s.ride} ${s.kind}: ${s.loadAfter}")))
   }
 
+  // docs:start seats
   test("a seat freed at a drop-off is used by a later pickup") {
-    val (a, b) = ((54.83, -1.75), (54.86, -1.70))
-    val input = dataset(
-      Seq(V("bus-1", seats = 4)),
-      Seq(
-        R("r1", S(a, at(8), at(8, 30)), S(b, at(8), at(9, 30)), people = 4),
-        R("r2", S(b, at(11), at(11, 30)), S(a, at(11), at(12, 30)), people = 4)
-      )
-    )
-    val plan   = solveSteps(input, moves = 20000L)
+    // One minibus of 4 seats, and two rides of 4 people: the second is collected after the first is set down.
+    val input = Json.parse("""{
+      "vehicles": [
+        { "id": "bus-1", "seats": 4, "depot": [54.8215, -1.7445],
+          "shiftStart": "2026-12-07T06:00", "shiftEnd": "2026-12-07T20:00" }
+      ],
+      "rides": [
+        { "id": "r1", "people": 4,
+          "pickup":  { "location": [54.83, -1.75], "minStartTime": "2026-12-07T08:00",
+                       "maxEndTime": "2026-12-07T08:30", "serviceDuration": "PT1M" },
+          "dropOff": { "location": [54.86, -1.70], "minStartTime": "2026-12-07T08:00",
+                       "maxEndTime": "2026-12-07T09:30", "serviceDuration": "PT1M" } },
+        { "id": "r2", "people": 4, "rideLimit": "PT20M",
+          "pickup":  { "location": [54.86, -1.70], "minStartTime": "2026-12-07T11:00",
+                       "maxEndTime": "2026-12-07T11:30", "serviceDuration": "PT1M",
+                       "preferredTime": "2026-12-07T11:15" },
+          "dropOff": { "location": [54.83, -1.75], "minStartTime": "2026-12-07T11:00",
+                       "maxEndTime": "2026-12-07T12:30", "serviceDuration": "PT1M" } }
+      ]
+    }""")
+    assertEquals(runtime.validateInput(input).asScala.toList, Nil)
+    val plan   = solveSteps(input)
     val report = assertValid(input, plan)
     assertEquals(report.routes.find(_.vehicle == "bus-1").map(_.stops.map(_.ride).toSet), Some(Set("r1", "r2")))
   }
+  // docs:end seats
 
   test("every stop is made inside its time window") {
     val (vs, rs) = generated(vehicles = 3, rides = 15, seed = 12L)
