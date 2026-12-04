@@ -20,6 +20,13 @@
       "items": {
         "$ref": "#/$defs/ride"
       }
+    },
+    "travelTimes": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/travelTime"
+      },
+      "description": "Travel times between the dataset's locations, for as many ordered pairs as it has. A pair not given is estimated from coordinates."
     }
   },
   "$defs": {
@@ -183,6 +190,29 @@
             "null"
           ],
           "description": "The vehicle a pinned ride is pinned to. Absent or null: the vehicle whose route holds it. Written in the output for every pinned ride; ignored on a ride that is not pinned."
+        }
+      }
+    },
+    "travelTime": {
+      "type": "object",
+      "required": [
+        "from",
+        "to",
+        "duration"
+      ],
+      "properties": {
+        "from": {
+          "$ref": "#/$defs/location",
+          "description": "A depot's, a pickup's or a drop-off's location, exactly."
+        },
+        "to": {
+          "$ref": "#/$defs/location",
+          "description": "A depot's, a pickup's or a drop-off's location, exactly."
+        },
+        "duration": {
+          "type": "string",
+          "pattern": "^-?P",
+          "description": "ISO-8601, PT14M: the time from `from` to `to`, that direction only. A negative one is reported by the model as TravelTimeNegative."
         }
       }
     }

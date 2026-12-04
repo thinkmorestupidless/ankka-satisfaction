@@ -102,7 +102,7 @@
 **Independent Test**: `sbt 'dialARide/testOnly *TravelTimesSuite'`.
 
 - [X] T024 [US4] Write `T/TravelTimesSuite.scala`: one test per scenario and per example of `features/dial-a-ride/travel-times.feature`; give `RouteCheck` its own copy of the lookup rule; see them fail
-- [ ] T025 [US4] Add `travelTimes` to the input schema and codecs and the given-pair lookup to `M/domain/TravelTimes.java`; a ride's direct travel time uses it
+- [X] T025 [US4] Add `travelTimes` to the input schema and codecs and the given-pair lookup to `M/domain/TravelTimes.java`; a ride's direct travel time uses it
 - [ ] T026 [US4] Add `TravelTimeNegative`, `TravelTimeUnknownLocation` and `TravelTimeDuplicate` to `M/DialARideValidation.java`; add a sparse set of travel times to `LANCHESTER`; make `TravelTimesSuite` pass
 
 **Checkpoint**: stories 1 to 4.

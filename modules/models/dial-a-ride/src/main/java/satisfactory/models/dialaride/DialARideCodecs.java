@@ -49,7 +49,14 @@ final class DialARideCodecs {
         }
     }
 
-    record PlanDto(List<VehicleDto> vehicles, List<RideDto> rides) {
+    record TravelTimeDto(double[] from, double[] to, Duration duration) {
+    }
+
+    @JsonInclude(JsonInclude.Include.NON_NULL)
+    record PlanDto(List<VehicleDto> vehicles, List<RideDto> rides, List<TravelTimeDto> travelTimes) {
+        PlanDto(List<VehicleDto> vehicles, List<RideDto> rides) {
+            this(vehicles, rides, null);
+        }
     }
 
     /** What decoding found that validation should report. */
@@ -57,6 +64,9 @@ final class DialARideCodecs {
         final List<String[]> unknownRides = new ArrayList<>();
         final Set<String> dropOffsBeforePickups = new java.util.LinkedHashSet<>();
         final Set<String> splitRides = new java.util.LinkedHashSet<>();
+        final List<TravelTimes.Given> negativeTravelTimes = new ArrayList<>();
+        final List<TravelTimes.Given> unknownTravelTimeLocations = new ArrayList<>();
+        final List<TravelTimes.Given> duplicateTravelTimes = new ArrayList<>();
     }
 
     static final Map<RidePlan, Problems> PROBLEMS = Collections.synchronizedMap(new WeakHashMap<>());
@@ -78,7 +88,27 @@ final class DialARideCodecs {
             locations.add(location(r.pickup().location()));
             locations.add(location(r.dropOff().location()));
         }
-        TravelTimes travelTimes = TravelTimes.of(locations);
+        Problems problems = new Problems();
+        Set<Location> known = new HashSet<>(locations);
+        Set<List<Location>> pairs = new HashSet<>();
+        List<TravelTimes.Given> given = new ArrayList<>();
+        for (TravelTimeDto t : orEmpty(dto.travelTimes())) {
+            if (t.duration() == null) {
+                throw new InvalidDataset("a travel time has a duration");
+            }
+            TravelTimes.Given g = new TravelTimes.Given(location(t.from()), location(t.to()), t.duration());
+            given.add(g);
+            if (g.duration().isNegative()) {
+                problems.negativeTravelTimes.add(g);
+            }
+            if (!known.contains(g.from()) || !known.contains(g.to())) {
+                problems.unknownTravelTimeLocations.add(g);
+            }
+            if (!pairs.add(List.of(g.from(), g.to()))) {
+                problems.duplicateTravelTimes.add(g);
+            }
+        }
+        TravelTimes travelTimes = TravelTimes.of(locations, given);
 
         Set<String> rideIds = new HashSet<>();
         for (RideDto r : rideDtos) {
@@ -113,7 +143,6 @@ final class DialARideCodecs {
             stopsByRide.putIfAbsent(r.id(), new Stop[] { p, d });
         }
 
-        Problems problems = new Problems();
         Set<Stop> placed = Collections.newSetFromMap(new java.util.IdentityHashMap<>());
         List<Vehicle> vehicles = new ArrayList<>();
         for (VehicleDto v : vehicleDtos) {
@@ -177,7 +206,11 @@ final class DialARideCodecs {
                     r.getRideLimit(), r.isCommitted(), r.isPinned(), r.isPinned() ? r.getPinnedVehicle() : null,
                     vehicleOf.get(r.getId())));
         }
-        return Json.tree(new PlanDto(vehicles, rides));
+        List<TravelTimeDto> travelTimes = plan.getTravelTimes().given().isEmpty() ? null
+                : plan.getTravelTimes().given().stream()
+                        .map(g -> new TravelTimeDto(coordinates(g.from()), coordinates(g.to()), g.duration()))
+                        .toList();
+        return Json.tree(new PlanDto(vehicles, rides, travelTimes));
     }
 
     /** Each ride's vehicle in the plan as it stands, from the derived routes; a ride on no route is absent. */

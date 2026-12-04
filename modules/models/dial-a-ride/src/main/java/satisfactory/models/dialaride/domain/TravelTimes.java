@@ -1,13 +1,18 @@
 package satisfactory.models.dialaride.domain;
 
+import java.time.Duration;
 import java.util.Collection;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 /**
  * The travel time between every ordered pair of a dataset's locations, worked out once when the dataset
- * is decoded: the estimate from coordinates, and nothing from a location to itself.
+ * is decoded: the time the dataset gives for exactly that ordered pair, else the estimate from
+ * coordinates; nothing from a location to itself.
  *
  * <p>Immutable once built; read from the solver's thread and from the threads that encode its best
  * solutions.
@@ -18,16 +23,31 @@ public final class TravelTimes {
     public static final int AVERAGE_SPEED_KMPH = 50;
     private static final int TWICE_EARTH_RADIUS_IN_M = 2 * 6371000;
 
+    /** A travel time the dataset gives: from one location to another, that direction only. */
+    public record Given(Location from, Location to, Duration duration) {
+    }
+
     private final Map<Location, Integer> index;
     private final long[][] seconds;
+    private final List<Given> given;
 
-    private TravelTimes(Map<Location, Integer> index, long[][] seconds) {
+    private TravelTimes(Map<Location, Integer> index, long[][] seconds, List<Given> given) {
         this.index = index;
         this.seconds = seconds;
+        this.given = given;
     }
 
     /** The table over {@code locations}, every pair estimated. */
     public static TravelTimes of(Collection<Location> locations) {
+        return of(locations, List.of());
+    }
+
+    /**
+     * The table over {@code locations}: each pair in {@code given} whose two locations are among them takes
+     * its given time (the first, when a pair is given twice); every other pair is estimated. A location to
+     * itself is always zero.
+     */
+    public static TravelTimes of(Collection<Location> locations, List<Given> given) {
         Map<Location, Integer> index = new LinkedHashMap<>();
         for (Location l : locations) {
             index.putIfAbsent(l, index.size());
@@ -39,7 +59,20 @@ public final class TravelTimes {
                 seconds[from][to] = from == to ? 0 : estimate(byIndex[from], byIndex[to]);
             }
         }
-        return new TravelTimes(new HashMap<>(index), seconds);
+        Set<List<Integer>> set = new HashSet<>();
+        for (Given g : given) {
+            Integer from = index.get(g.from());
+            Integer to = index.get(g.to());
+            if (from != null && to != null && !from.equals(to) && set.add(List.of(from, to))) {
+                seconds[from][to] = g.duration().getSeconds();
+            }
+        }
+        return new TravelTimes(new HashMap<>(index), seconds, List.copyOf(given));
+    }
+
+    /** The travel times the dataset gave, as it gave them. */
+    public List<Given> given() {
+        return given;
     }
 
     /** The index of a location this table was built over. */
