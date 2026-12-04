@@ -117,7 +117,7 @@
 
 - [X] T027 [US5] Write `T/ValidationSuite.scala`: one test per scenario and per example of `features/dial-a-ride/validation.feature`; add to `T/ModelSuite.scala` that the KPI node holds no ride or route body; see them fail
 - [X] T028 [P] [US5] Complete `M/DialARideValidation.java`: the remaining errors and the two warnings, each with its catalog entry
-- [ ] T029 [P] [US5] Complete `M/DialARideMetrics.java`: `emptyDrivingTimeSeconds`, so that all eight KPIs and the four input metrics are there with their descriptors
+- [X] T029 [P] [US5] Complete `M/DialARideMetrics.java`: `emptyDrivingTimeSeconds`, so that all eight KPIs and the four input metrics are there with their descriptors
 - [ ] T030 [US5] Make `ValidationSuite` pass; write `T/ScenarioCoverageSuite.scala` (research R10) and make it pass for all five feature files
 - [ ] T031 [US5] Register `DialARide.V1` in `ModelCatalog.of(...)` in `modules/api/src/main/scala/satisfactory/api/Main.scala` and `modules/solver/src/main/scala/satisfactory/solver/SolverRuntime.scala`, add `dialARide` to both projects' `dependsOn` in `build.sbt`, and extend `modules/api/src/test/scala/satisfactory/api/SubmitHttpSuite.scala`: the catalog lists three models and the `LANCHESTER` demo submitted over HTTP completes feasibly
 - [ ] T032 [US5] Write `docs/reference/dial-a-ride.md` in the form of `docs/reference/vehicle-routing.md` (input, output, constraints and weight fields, KPIs, issues, patch paths, demo data), with its sample included from a tested marker in `T/RoutesSuite.scala` or `M/DemoData.java`; add it to `mkdocs.yml` (`nav` and `extra.docs` `models`)

@@ -15,7 +15,11 @@ import satisfactory.spi.MetricInfo;
 
 final class DialARideMetrics {
 
-    static final List<MetricInfo> INPUT = List.of();
+    static final List<MetricInfo> INPUT = List.of(
+            new MetricInfo("vehicles", "Vehicles", "Vehicles available.", "integer", 1, "4"),
+            new MetricInfo("rides", "Rides", "Rides to plan.", "integer", 2, "30"),
+            new MetricInfo("people", "People", "The sum of every ride's people.", "integer", 3, "58"),
+            new MetricInfo("seats", "Seats", "The sum of every vehicle's seats.", "integer", 4, "32"));
 
     static final List<MetricInfo> KPIS = List.of(
             new MetricInfo("assignedRides", "Assigned rides", "Rides on a route.", "integer", 1, "30"),
@@ -23,6 +27,8 @@ final class DialARideMetrics {
             new MetricInfo("vehiclesUsed", "Vehicles used", "Vehicles with at least one ride.", "integer", 3, "3"),
             new MetricInfo("totalDrivingTimeSeconds", "Total driving time",
                     "Seconds driven across every route, each return to the depot included.", "integer", 4, "41820"),
+            new MetricInfo("emptyDrivingTimeSeconds", "Driving with nobody aboard",
+                    "Seconds driven with nobody aboard, each first leg and return included.", "integer", 5, "22410"),
             new MetricInfo("totalExcessRideTimeSeconds", "Ride time over direct",
                     "Over every assigned ride, its time beyond its direct travel time, times its people: person-seconds.",
                     "integer", 6, "5400"),
@@ -37,7 +43,12 @@ final class DialARideMetrics {
     }
 
     static JsonNode input(RidePlan plan) {
-        return Json.object();
+        ObjectNode node = Json.object();
+        node.put("vehicles", plan.getVehicles().size());
+        node.put("rides", plan.getRides().size());
+        node.put("people", plan.getRides().stream().mapToInt(Ride::getPeople).sum());
+        node.put("seats", plan.getVehicles().stream().mapToInt(Vehicle::getSeats).sum());
+        return node;
     }
 
     static JsonNode kpis(RidePlan plan) {
@@ -45,12 +56,14 @@ final class DialARideMetrics {
         Map<String, String> vehicleOf = DialARideCodecs.vehicleOfRide(plan);
         long used = 0;
         long driving = 0;
+        long empty = 0;
         long excess = 0;
         long deviation = 0;
         for (Vehicle v : plan.getVehicles()) {
             Route r = v.route();
             used += r.used() ? 1 : 0;
             driving += r.drivingSeconds();
+            empty += r.emptyDrivingSeconds();
             excess += r.excessPersonSeconds();
             deviation += r.deviationPersonSeconds();
         }
@@ -58,6 +71,7 @@ final class DialARideMetrics {
         node.put("unassignedRides", plan.getRides().size() - vehicleOf.size());
         node.put("vehiclesUsed", used);
         node.put("totalDrivingTimeSeconds", driving);
+        node.put("emptyDrivingTimeSeconds", empty);
         node.put("totalExcessRideTimeSeconds", excess);
         node.put("totalDeviationSeconds", deviation);
         long before = 0;
