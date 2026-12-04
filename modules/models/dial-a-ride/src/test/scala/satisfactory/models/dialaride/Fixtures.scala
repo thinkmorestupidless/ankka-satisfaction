@@ -153,9 +153,17 @@ object Fixtures:
     solver.solve(problem)
 
   /** A solve for a wall-clock time, as a request would ask: only the scenarios and measures about time use it. */
-  def solveFor(input: JsonNode, limit: Duration, weights: Map[String, Long] = Map.empty): RidePlan =
-    val config = model.baseConfig().withTerminationConfig(TerminationConfig().withSpentLimit(limit))
-    SolverFactory.create[RidePlan](config).buildSolver().solve(problem(input, weights))
+  def solveFor(
+      input: JsonNode,
+      limit: Duration,
+      weights: Map[String, Long] = Map.empty,
+      seed: Long = 0L,
+      continuation: Boolean = false
+  ): RidePlan =
+    val config = model.baseConfig().withRandomSeed(seed).withTerminationConfig(TerminationConfig().withSpentLimit(limit))
+    val start =
+      if continuation then runtime.solution(input, weightsOf(weights)).asInstanceOf[RidePlan] else problem(input, weights)
+    SolverFactory.create[RidePlan](config).buildSolver().solve(start)
 
   // ── Reading a solution ────────────────────────────────────────────────────────────────────────
 
