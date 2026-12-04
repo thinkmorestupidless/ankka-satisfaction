@@ -6,6 +6,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
+import satisfactory.models.dialaride.domain.InputProblems;
 import satisfactory.models.dialaride.domain.Ride;
 import satisfactory.models.dialaride.domain.RidePlan;
 import satisfactory.models.dialaride.domain.StopDetails;
@@ -87,26 +88,24 @@ final class DialARideValidation {
                 issues.add(new Issue("RideLimitUnderDirect", Severity.WARNING, ride(r)));
             }
         }
-        DialARideCodecs.Problems problems = DialARideCodecs.PROBLEMS.get(plan);
-        if (problems != null) {
-            for (String[] unknown : problems.unknownRides) {
-                issues.add(new Issue("RideUnknownInRoute", Severity.ERROR, Map.of("vehicle", unknown[0], "ride", unknown[1])));
-            }
-            for (String r : problems.dropOffsBeforePickups) {
-                issues.add(new Issue("DropoffBeforePickup", Severity.ERROR, Map.of("ride", r)));
-            }
-            for (String r : problems.splitRides) {
-                issues.add(new Issue("RideSplitAcrossRoutes", Severity.ERROR, Map.of("ride", r)));
-            }
-            for (TravelTimes.Given g : problems.negativeTravelTimes) {
-                issues.add(new Issue("TravelTimeNegative", Severity.ERROR, pair(g)));
-            }
-            for (TravelTimes.Given g : problems.unknownTravelTimeLocations) {
-                issues.add(new Issue("TravelTimeUnknownLocation", Severity.ERROR, pair(g)));
-            }
-            for (TravelTimes.Given g : problems.duplicateTravelTimes) {
-                issues.add(new Issue("TravelTimeDuplicate", Severity.ERROR, pair(g)));
-            }
+        InputProblems problems = plan.getInputProblems();
+        for (String[] unknown : problems.unknownRides) {
+            issues.add(new Issue("RideUnknownInRoute", Severity.ERROR, Map.of("vehicle", unknown[0], "ride", unknown[1])));
+        }
+        for (String r : problems.dropOffsBeforePickups) {
+            issues.add(new Issue("DropoffBeforePickup", Severity.ERROR, Map.of("ride", r)));
+        }
+        for (String r : problems.splitRides) {
+            issues.add(new Issue("RideSplitAcrossRoutes", Severity.ERROR, Map.of("ride", r)));
+        }
+        for (TravelTimes.Given g : problems.negativeTravelTimes) {
+            issues.add(new Issue("TravelTimeNegative", Severity.ERROR, pair(g)));
+        }
+        for (TravelTimes.Given g : problems.unknownTravelTimeLocations) {
+            issues.add(new Issue("TravelTimeUnknownLocation", Severity.ERROR, pair(g)));
+        }
+        for (TravelTimes.Given g : problems.duplicateTravelTimes) {
+            issues.add(new Issue("TravelTimeDuplicate", Severity.ERROR, pair(g)));
         }
         return ValidationResult.of(issues);
     }

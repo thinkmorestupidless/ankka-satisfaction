@@ -33,6 +33,8 @@ public class RidePlan {
 
     private ConstraintWeightOverrides<HardMediumSoftScore> constraintWeightOverrides;
 
+    private InputProblems inputProblems = new InputProblems();
+
     public RidePlan() {
     }
 
@@ -65,6 +67,15 @@ public class RidePlan {
 
     public void setScore(HardMediumSoftScore score) {
         this.score = score;
+    }
+
+    /** What decoding found in the input; empty for a plan built in code. */
+    public InputProblems getInputProblems() {
+        return inputProblems;
+    }
+
+    public void setInputProblems(InputProblems inputProblems) {
+        this.inputProblems = inputProblems;
     }
 
     public ConstraintWeightOverrides<HardMediumSoftScore> getConstraintWeightOverrides() {

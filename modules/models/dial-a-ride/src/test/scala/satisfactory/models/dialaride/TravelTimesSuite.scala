@@ -122,3 +122,19 @@ class TravelTimesSuite extends munit.FunSuite:
       assertEquals(result.status(), "ERRORS")
       assertEquals(result.issues().asScala.map(_.code()).toList, List(issue))
     }
+
+  test(
+    "what decoding found is reported for a solver's clone of the plan, not only the decoded plan"
+  ) {
+    val input = dataset(
+      Seq(V("bus-1")),
+      oneRide,
+      Seq(TT(a, b, Duration.ofMinutes(5)), TT(a, b, Duration.ofMinutes(6)))
+    )
+    val clone = solve(problem(input), moves = 200L, seed = 1L)
+    assert(clone ne problem(input))
+    assertEquals(
+      runtime.validate(clone).issues().asScala.map(_.code()).toList,
+      List("TravelTimeDuplicate")
+    )
+  }

@@ -10,11 +10,11 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
-import java.util.WeakHashMap;
 
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.databind.JsonNode;
 
+import satisfactory.models.dialaride.domain.InputProblems;
 import satisfactory.models.dialaride.domain.Location;
 import satisfactory.models.dialaride.domain.Ride;
 import satisfactory.models.dialaride.domain.RidePlan;
@@ -59,18 +59,6 @@ final class DialARideCodecs {
         }
     }
 
-    /** What decoding found that validation should report. */
-    static final class Problems {
-        final List<String[]> unknownRides = new ArrayList<>();
-        final Set<String> dropOffsBeforePickups = new java.util.LinkedHashSet<>();
-        final Set<String> splitRides = new java.util.LinkedHashSet<>();
-        final List<TravelTimes.Given> negativeTravelTimes = new ArrayList<>();
-        final List<TravelTimes.Given> unknownTravelTimeLocations = new ArrayList<>();
-        final List<TravelTimes.Given> duplicateTravelTimes = new ArrayList<>();
-    }
-
-    static final Map<RidePlan, Problems> PROBLEMS = Collections.synchronizedMap(new WeakHashMap<>());
-
     private DialARideCodecs() {
     }
 
@@ -88,7 +76,7 @@ final class DialARideCodecs {
             locations.add(location(r.pickup().location()));
             locations.add(location(r.dropOff().location()));
         }
-        Problems problems = new Problems();
+        InputProblems problems = new InputProblems();
         Set<Location> known = new HashSet<>(locations);
         Set<List<Location>> pairs = new HashSet<>();
         List<TravelTimes.Given> given = new ArrayList<>();
@@ -179,7 +167,7 @@ final class DialARideCodecs {
             vehicles.add(vehicle);
         }
         RidePlan plan = new RidePlan(vehicles, stops, rides, travelTimes);
-        PROBLEMS.put(plan, problems);
+        plan.setInputProblems(problems);
         return plan;
     }
 
