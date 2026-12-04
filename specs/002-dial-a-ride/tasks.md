@@ -51,7 +51,7 @@
 
 ### Tests first
 
-- [ ] T010 [US1] Write `T/RoutesSuite.scala`: one test per scenario of `features/dial-a-ride/routes.feature`, named by its title, each solving a fixture built for it and asserting through `RouteCheck` and the KPIs; see them fail
+- [X] T010 [US1] Write `T/RoutesSuite.scala`: one test per scenario of `features/dial-a-ride/routes.feature`, named by its title, each solving a fixture built for it and asserting through `RouteCheck` and the KPIs; see them fail
 
 ### Implementation
 
