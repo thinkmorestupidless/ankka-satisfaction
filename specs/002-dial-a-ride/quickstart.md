@@ -2,14 +2,15 @@
 
 How to see the feature work. Shapes are in `contracts/`; meanings in `data-model.md`.
 
-## The model alone (seconds, nothing running)
+## The model alone (about two minutes, nothing running)
 
 ```bash
 sbt dialARide/test
 ```
 
 Expected: every suite passes: the five named for the feature files, `ScenarioCoverageSuite`,
-`ModelSuite`, `RouteSuite`, `EdgeCasesSuite` and `ScaleSuite`. `RoutesSuite` solves the demo dataset and passes every solution through
+`ModelSuite`, `RouteSuite`, `SpikeSuite`, `EdgeCasesSuite` and `ScaleSuite`. `ScaleSuite` is most of
+the time: it solves for the times SC-001 to SC-003 name. `RoutesSuite` solves the demo dataset and passes every solution through
 `RouteCheck`; `ScenarioCoverageSuite` reports every scenario in `features/dial-a-ride/` as having a
 test.
 
