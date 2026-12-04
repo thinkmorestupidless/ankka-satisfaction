@@ -42,8 +42,11 @@ final class DialARideCodecs {
     }
 
     @JsonInclude(JsonInclude.Include.NON_NULL)
-    record RideDto(String id, int people, StopDto pickup, StopDto dropOff, Duration rideLimit,
-            @JsonInclude(JsonInclude.Include.ALWAYS) String vehicle) {
+    record RideDto(String id, int people, StopDto pickup, StopDto dropOff, Duration rideLimit, boolean committed,
+            boolean pinned, String pinnedVehicle, @JsonInclude(JsonInclude.Include.ALWAYS) String vehicle) {
+        RideDto(String id, int people, StopDto pickup, StopDto dropOff, Duration rideLimit) {
+            this(id, people, pickup, dropOff, rideLimit, false, false, null, null);
+        }
     }
 
     record PlanDto(List<VehicleDto> vehicles, List<RideDto> rides) {
@@ -81,7 +84,8 @@ final class DialARideCodecs {
         for (RideDto r : rideDtos) {
             rideIds.add(r.id());
         }
-        // The vehicle whose input route holds each ride's pickup: the ride's previous vehicle on a continuation.
+        // The vehicle whose input route holds each ride's pickup: the vehicle a pinned ride naming none is
+        // pinned to, and each ride's previous vehicle on a continuation.
         Map<String, String> holder = new HashMap<>();
         for (VehicleDto v : vehicleDtos) {
             for (RouteStopDto s : orEmpty(v.route())) {
@@ -97,7 +101,8 @@ final class DialARideCodecs {
         for (RideDto r : rideDtos) {
             StopDetails pickup = details(r.pickup(), travelTimes);
             StopDetails dropOff = details(r.dropOff(), travelTimes);
-            Ride ride = new Ride(r.id(), r.people(), pickup, dropOff, r.rideLimit(), false, false, null,
+            String pinnedTo = !r.pinned() ? null : r.pinnedVehicle() != null ? r.pinnedVehicle() : holder.get(r.id());
+            Ride ride = new Ride(r.id(), r.people(), pickup, dropOff, r.rideLimit(), r.committed(), r.pinned(), pinnedTo,
                     rememberAssignments ? holder.get(r.id()) : null,
                     travelTimes.seconds(pickup.locationIndex(), dropOff.locationIndex()));
             Stop p = new Stop(ride, Stop.Kind.PICKUP);
@@ -169,7 +174,8 @@ final class DialARideCodecs {
             rides.add(new RideDto(r.getId(), r.getPeople(),
                     stop(r.getPickup(), arrivals.get(r.getId() + "/" + Stop.Kind.PICKUP)),
                     stop(r.getDropOff(), arrivals.get(r.getId() + "/" + Stop.Kind.DROP_OFF)),
-                    r.getRideLimit(), vehicleOf.get(r.getId())));
+                    r.getRideLimit(), r.isCommitted(), r.isPinned(), r.isPinned() ? r.getPinnedVehicle() : null,
+                    vehicleOf.get(r.getId())));
         }
         return Json.tree(new PlanDto(vehicles, rides));
     }

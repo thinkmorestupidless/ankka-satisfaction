@@ -83,7 +83,7 @@ final class DemoData {
             rides.add(new RideDto(String.format("ride-%02d", i), people,
                     stop(from, open, open.plusMinutes(30)),
                     stop(to, dropOpen, dropOpen.plusMinutes(30)),
-                    Duration.ofSeconds(2 * direct), null));
+                    Duration.ofSeconds(2 * direct)));
         }
         try {
             // Through the codec, so the demo is exactly what the model writes.

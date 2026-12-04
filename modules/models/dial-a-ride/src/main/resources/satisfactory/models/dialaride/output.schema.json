@@ -51,6 +51,13 @@
           },
           "dropOff": {
             "$ref": "#/$defs/plannedStop"
+          },
+          "pinnedVehicle": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "For a pinned ride, the vehicle it is pinned to."
           }
         }
       }

@@ -162,6 +162,23 @@
         "rideLimit": {
           "$ref": "#/$defs/duration",
           "description": "The longest time from the end of the pickup to the start of the drop-off. Absent: no limit."
+        },
+        "committed": {
+          "type": "boolean",
+          "default": false,
+          "description": "Must be assigned in a feasible solution; may move between vehicles and within its time windows."
+        },
+        "pinned": {
+          "type": "boolean",
+          "default": false,
+          "description": "May be assigned only to the vehicle it is pinned to; its place in that vehicle's route may change."
+        },
+        "pinnedVehicle": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "The vehicle a pinned ride is pinned to. Absent or null: the vehicle whose route holds it. Written in the output for every pinned ride; ignored on a ride that is not pinned."
         }
       }
     }

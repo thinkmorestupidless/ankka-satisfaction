@@ -72,7 +72,7 @@
 **Independent Test**: `sbt 'dialARide/testOnly *CommitmentsSuite'`.
 
 - [X] T016 [US2] Write `T/CommitmentsSuite.scala`: one test per scenario of `features/dial-a-ride/commitments.feature`, added rides appended to the output JSON (patching itself is the service's, tested in `api`); see them fail
-- [ ] T017 [US2] Add `committed`, `pinned` and `pinnedVehicle` to both schemas and to `M/DialARideCodecs.java`: both decoders resolve the vehicle a pinned ride is pinned to (research R4), `decodeSolution` alone remembers each ride's previous vehicle, and `encode` writes `pinnedVehicle` for every pinned ride
+- [X] T017 [US2] Add `committed`, `pinned` and `pinnedVehicle` to both schemas and to `M/DialARideCodecs.java`: both decoders resolve the vehicle a pinned ride is pinned to (research R4), `decodeSolution` alone remembers each ride's previous vehicle, and `encode` writes `pinnedVehicle` for every pinned ride
 - [ ] T018 [US2] Add the hard constraints `committedRideUnassigned` and `pinnedRideMoved` to the provider and the list; `unassignedRide` now skips committed rides
 - [ ] T019 [US2] Add `PinnedRideWithoutVehicle` to `M/DialARideValidation.java` (the catalog entry and the check), `patchPaths()` (`/vehicles` and `/rides` by `id`) to `M/DialARide.java`, and `disruptionPercentage` (research R7) to `M/DialARideMetrics.java`
 - [ ] T020 [US2] Make `CommitmentsSuite` pass; add to `T/ModelSuite.scala` that an output with a pinned ride left unassigned is a valid input
