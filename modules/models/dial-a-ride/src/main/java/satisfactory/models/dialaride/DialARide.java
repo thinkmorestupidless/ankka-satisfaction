@@ -58,7 +58,11 @@ public final class DialARide implements SolverModel<RidePlan, HardMediumSoftScor
             new ConstraintInfo("minimizeVehiclesUsed", "minimizeVehiclesUsed",
                     "Each vehicle with at least one ride; the default weighs one as an hour of driving.", Level.SOFT, 3600),
             new ConstraintInfo("minimizeTravelTime", "minimizeTravelTime",
-                    "Driving time across every route, each return included, in seconds.", Level.SOFT, 1));
+                    "Driving time across every route, each return included, in seconds.", Level.SOFT, 1),
+            new ConstraintInfo("minimizeRideTimeOverDirect", "minimizeRideTimeOverDirect",
+                    "Each ride's time beyond its direct travel time, in person-seconds.", Level.SOFT, 1),
+            new ConstraintInfo("minimizeDeviationFromPreferredTime", "minimizeDeviationFromPreferredTime",
+                    "How far each stop with a preferred time starts from it, in person-seconds.", Level.SOFT, 1));
 
     private static final ScoreCodec<HardMediumSoftScore> SCORE = new ScoreCodec<>() {
         @Override

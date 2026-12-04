@@ -23,6 +23,8 @@ public class DialARideConstraintProvider implements ConstraintProvider {
     public static final String UNASSIGNED_RIDE = "unassignedRide";
     public static final String MINIMIZE_VEHICLES_USED = "minimizeVehiclesUsed";
     public static final String MINIMIZE_TRAVEL_TIME = "minimizeTravelTime";
+    public static final String MINIMIZE_RIDE_TIME_OVER_DIRECT = "minimizeRideTimeOverDirect";
+    public static final String MINIMIZE_DEVIATION_FROM_PREFERRED_TIME = "minimizeDeviationFromPreferredTime";
 
     @Override
     public Constraint[] defineConstraints(ConstraintFactory factory) {
@@ -35,7 +37,9 @@ public class DialARideConstraintProvider implements ConstraintProvider {
                 pinnedRideMoved(factory),
                 unassignedRide(factory),
                 minimizeVehiclesUsed(factory),
-                minimizeTravelTime(factory)
+                minimizeTravelTime(factory),
+                minimizeRideTimeOverDirect(factory),
+                minimizeDeviationFromPreferredTime(factory)
         };
     }
 
@@ -102,5 +106,19 @@ public class DialARideConstraintProvider implements ConstraintProvider {
                 .filter(v -> v.route().drivingSeconds() > 0)
                 .penalize(HardMediumSoftScore.ONE_SOFT, v -> v.route().drivingSeconds())
                 .asConstraint(MINIMIZE_TRAVEL_TIME);
+    }
+
+    Constraint minimizeRideTimeOverDirect(ConstraintFactory factory) {
+        return factory.forEach(Vehicle.class)
+                .filter(v -> v.route().excessPersonSeconds() > 0)
+                .penalize(HardMediumSoftScore.ONE_SOFT, v -> v.route().excessPersonSeconds())
+                .asConstraint(MINIMIZE_RIDE_TIME_OVER_DIRECT);
+    }
+
+    Constraint minimizeDeviationFromPreferredTime(ConstraintFactory factory) {
+        return factory.forEach(Vehicle.class)
+                .filter(v -> v.route().deviationPersonSeconds() > 0)
+                .penalize(HardMediumSoftScore.ONE_SOFT, v -> v.route().deviationPersonSeconds())
+                .asConstraint(MINIMIZE_DEVIATION_FROM_PREFERRED_TIME);
     }
 }

@@ -132,6 +132,10 @@
         "serviceDuration": {
           "$ref": "#/$defs/duration",
           "description": "The time the vehicle stays at the stop."
+        },
+        "preferredTime": {
+          "$ref": "#/$defs/dateTime",
+          "description": "The time the passenger would like the stop to start: what deviation is measured from. It may lie outside the window, and then can never be met exactly."
         }
       }
     },

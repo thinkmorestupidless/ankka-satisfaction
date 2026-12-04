@@ -38,7 +38,7 @@ final class DialARideCodecs {
 
     @JsonInclude(JsonInclude.Include.NON_NULL)
     record StopDto(double[] location, LocalDateTime minStartTime, LocalDateTime maxEndTime, Duration serviceDuration,
-            LocalDateTime arrivalTime) {
+            LocalDateTime preferredTime, LocalDateTime arrivalTime) {
     }
 
     @JsonInclude(JsonInclude.Include.NON_NULL)
@@ -193,7 +193,7 @@ final class DialARideCodecs {
 
     private static StopDto stop(StopDetails d, Long arrival) {
         return new StopDto(coordinates(d.location()), d.minStartTime(), d.maxEndTime(), d.serviceDuration(),
-                arrival == null ? null : StopDetails.time(arrival));
+                d.preferredTime(), arrival == null ? null : StopDetails.time(arrival));
     }
 
     private static StopDetails details(StopDto s, TravelTimes travelTimes) throws InvalidDataset {
@@ -202,7 +202,7 @@ final class DialARideCodecs {
             throw new InvalidDataset("a stop has a location, a time window and a service duration");
         }
         return new StopDetails(location, travelTimes.indexOf(location), s.minStartTime(), s.maxEndTime(), s.serviceDuration(),
-                null);
+                s.preferredTime());
     }
 
     private static void requireStops(RideDto r) throws InvalidDataset {

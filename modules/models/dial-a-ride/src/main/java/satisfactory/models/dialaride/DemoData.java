@@ -94,7 +94,7 @@ final class DemoData {
     }
 
     private static StopDto stop(Place place, LocalDateTime open, LocalDateTime close) {
-        return new StopDto(coordinates(place), open, close, Duration.ofMinutes(1), null);
+        return new StopDto(coordinates(place), open, close, Duration.ofMinutes(1), null, null);
     }
 
     private static double[] coordinates(Place place) {
