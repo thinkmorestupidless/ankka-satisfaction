@@ -68,3 +68,77 @@
   - `just check`: "0 findings in 46 scenarios and 1 spec".
   - `sbt -batch dialARide/test`: 83 passed, 0 failed, in 112 s (ScaleSuite took 65 s of that).
   - Not run: `sbt test` (over 12 minutes and needs Docker); so `SubmitHttpSuite` and `PoolResilienceSuite` were not run.
+
+## Second round
+
+# Review: the fixes to the first round (`002-dial-a-ride`, e00563e...HEAD)
+
+**Verdict:** Approve with comments. The one should-fix below is expected before merge, or answered with a reason. The nit is optional.
+**What it does:** It answers the first round's eight findings: it adds a Java tab, tested like the Scala one, and the page's sample is now a whole file in both languages. It names the third model on the glossary and architecture pages. What decoding found now travels on the plan as a field instead of a static weak map. The route memo is one field. Research R2 and R9 now match the code and the release job. The page says a travel time from a location to itself is ignored.
+**Should it exist:** Yes. Every hunk answers a finding of the first round, and the diff adds nothing beyond them.
+**Read:** In full: every hand-written hunk of the range. That covers `InputProblems.java`, `RidePlan.java`, `Vehicle.java`, `DialARideCodecs.java`, `DialARideValidation.java`, both `SolveInMemory` sources, `SamplesSuite.scala`, the `ModelSuite` and `RoutesSuite` hunks, `Fixtures.seatsInput`, the three page diffs and research.md R2 and R9. Skimmed: the rendered `marketplace/plugins/satisfactory/` copies, which `docs check` holds to their source. Opened outside the diff: `ModelRuntime.java` (`problem`, `validate`, `solve`, and the factory it builds from `baseConfig()`), `Vehicle.sameElements`, `mkdocs.yml` `extra.docs`, ankka's `docs/contributing/documentation.md` (tab order, complete samples, a tested home for every tab), `docs/reference/limitations.md`, and `.github/workflows/docs.yml` and `release.yml`, to check R9's claim about what CI runs.
+**Size:** 22 files, +540 −225. About 250 of those lines are the rendered skill copies and the first round's report, so the hand-written change is small.
+
+### Resolutions of the first round
+
+- **Blocking, no Java tab:** holds. The page names `languages: [scala, java]` and shows one tab set in `mkdocs.yml`'s order, Scala then Java, as ankka's rule asks. Both tabs show the same example, each included whole from a tested source in the module's test tree. Java got a new `src/test/java` home before it got a tab, which is the rule. `SamplesSuite` runs both against the seats dataset and checks the output with the independent `RouteCheck` (no structural or hard issues, both rides on `bus-1`). No page this feature added or changed now shows a sample in one language only. No Java limitations entry is needed, because nothing is left out.
+- **Should fix, the sample was an excerpt:** holds. Each sample is a whole file below its `package` line, with its imports. It uses only the model, the SPI, Timefold and Jackson, and no test helper.
+- **Should fix, glossary and architecture listed two models:** holds. The glossary now lists `ride-plans` and the architecture table lists `models/dial-a-ride`. The rendered copies are synced: `docs check` reports no problems.
+- **Should fix, the `WeakHashMap` side channel:** holds.
+  - `PROBLEMS` is gone. `decode` sets `InputProblems` on the plan, and `validate` reads it unconditionally. A plan built in code carries an empty instance, so the old `null` branch is not needed.
+  - `InputProblems` is not a planning type, so Timefold's cloner copies the reference, as the class comment says.
+  - `ModelSuite`'s new test validates the solver's best solution, which it asserts is a different instance (`clone ne decoded`), and finds `TravelTimeDuplicate`. With the old map, that clone was never a key, so the test would have found nothing. It therefore fails without the fix (reasoned, not reverted and run).
+- **Should fix, clock-bound tests in the release job:** holds. R9 now says a red measure on a release is re-run once, and a second failure is a regression. R9's reason is accurate: `docs.yml` is the only workflow on `pull_request`, and `release.yml:112` is the first place `dialARide/test` runs in CI. R9 also accounts for the two new samples, which stop on a 2 s limit. Both reach a feasible plan in the construction phase, on two rides, so they do not add to the risk.
+- **Nit, the two-field memo:** holds. `Memo(from, route)` is a record whose fields are final, and it is written once. A reader on another thread therefore sees a list and its route together, or the previous pair, never a mix. `sameElements` compares by identity (`!=`). That makes the field comment's claim true: a clone's list holds the clone's own stops, so the clone derives its own route. R2 now describes what the cloner does, not a transient field.
+- **Nit, a travel time from a location to itself:** holds. The page now says such a time is ignored.
+- **Question, the Docker suites:** answered in the first round. Nothing in this range touches `api` or `solver`, so the answer still stands.
+
+## Blocking
+
+None.
+
+## Should fix
+
+- `docs/reference/dial-a-ride.md:93-95` with `sample/scaladsl/SolveInMemory.scala:17` and `sample/javadsl/SolveInMemory.java:21`: suggestion (non-blocking, if-minor): the samples decode with `runtime.problem` and go straight to solving.
+  - `ModelRuntime.problem` does not validate. It calls `decodeProblem` and sets the weights, nothing more. Neither `validateInput` (the schema) nor `validate` (the issues in this page's "Validation issues" table) is called.
+  - So a reader who copies the sample can solve a dataset the service would refuse. Examples are a duplicate travel time, which the plan then silently resolves one way, a drop-off before its pickup in a given route, or a ride on no known vehicle. The reader gets a plausible output back.
+  - The page is the model's reference, and this sample is the one in-memory path it teaches, so it should teach the path the service takes.
+  - Suggestion: before solving, have both samples call `runtime.validateInput(json)`, then `runtime.validate(problem)`, and stop on any error. In Java:
+    ```java
+    var issues = runtime.validate(problem).issues().stream()
+            .filter(i -> i.severity() == Severity.ERROR).toList();
+    if (!issues.isEmpty()) throw new IllegalArgumentException(issues.toString());
+    ```
+    Do the same in the Scala tab. A cheaper alternative is one sentence before the tab set saying the sample does not validate, linking to the "Validation issues" section. `SamplesSuite` then needs one negative case per language, such as a duplicate travel time refused.
+  Resolved: both samples run the schema check and the model's validation and stop on an error before solving; the page says so; `SamplesSuite` refuses a drop-off before its pickup in each language, d3ffb41
+
+## Nits
+
+- `modules/models/dial-a-ride/src/main/java/satisfactory/models/dialaride/domain/InputProblems.java:13-19`: nitpick (non-blocking): moving `Problems` into `domain`, so that `RidePlan` can hold it, made a package-private holder public. It now has public mutable collections and a public setter on `RidePlan`. `List<String[]>` for `(vehicle, ride)` pairs is also now public surface. A `record UnknownRide(String vehicle, String ride)` would say what the two strings are. If the setter is only for `decode`, a comment on it saying so would stop a caller treating it as API.
+  Left: nit. Only the decoder writes it and only validation reads it, both inside the module, and the module is not published (`publish / skip`).
+
+## Questions
+
+None.
+
+## Praise
+
+- `SamplesSuite.scala` and the two `SolveInMemory` files: praise: the samples are real files that compile in their own language's test tree and are run by a suite. The suite checks the output with `RouteCheck`, which walks the JSON independently, rather than with the model's own figures. So the docs check holds the pages to the code, and the suite holds the code to the behaviour.
+- `ModelSuite.scala:434-450`: praise: the regression test pins exactly the case the first round described: validating a solver's clone. It also asserts that the instance is a clone, so the test cannot pass vacuously on the decoded plan.
+
+## Out of scope
+
+- note: the first round's notes still stand, and this range was not meant to address them. `extra.docs` has no `samples` key, so `docs check` still cannot enforce the every-language rule, and `docs/build/models.md` still shows Scala-only test samples outside tab sets. The new tab set is right by hand, not by the check. The suggested issue from the first round still applies.
+
+## Checks applied
+
+- **General checklist:**
+  - Applied: Correctness, Design and scope, Error handling, Concurrency and state (memo publication through a record's final fields; clone sharing of `InputProblems`), Tests, Documentation (the every-language rule, tab order and complete samples, from ankka's contributing page, which this repository adopts), and Commit hygiene (all seven headers parse as Conventional Commits with scope `002`).
+  - Skipped: Security; Data and migrations; Performance (no hot-path change beyond the memo, which keeps its cost); API and compatibility (no wire, schema or path change); Dependencies (none added); Observability (no new path).
+- **Language skills:** `pr-review-java` (concurrency and publication, mutability, API surface) and `pr-review-scala` (tests). The repository has no `pr-review-<language>` skills of its own, and no `REVIEW.md`: the gather script listed `specs/002-dial-a-ride/REVIEW.md`, but on this case-insensitive filesystem that is this report. Formatting is scalafmt's and was not reviewed.
+- **Project rules read:** `CLAUDE.md`, the workspace `CLAUDE.md`, `docs/contributing/documentation.md` and ankka's `docs/contributing/documentation.md`.
+- **Tests run:**
+  - `just docs`: "31 pages, no problems".
+  - `just check`: "0 findings in 46 scenarios and 1 spec".
+  - `sbt -batch dialARide/test`: 86 passed, 0 failed, in 122 s. That is the first round's 83, plus the two samples and the clone test.
+  - Not run: `sbt test` (over 12 minutes, needs Docker). Nothing in this range touches `api` or `solver`.
