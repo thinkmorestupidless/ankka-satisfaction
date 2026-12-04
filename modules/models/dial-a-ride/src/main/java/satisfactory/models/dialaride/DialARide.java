@@ -113,7 +113,7 @@ public final class DialARide implements SolverModel<RidePlan, HardMediumSoftScor
 
     @Override
     public List<PatchPath> patchPaths() {
-        return List.of();
+        return List.of(new PatchPath("/vehicles", "id"), new PatchPath("/rides", "id"));
     }
 
     @Override

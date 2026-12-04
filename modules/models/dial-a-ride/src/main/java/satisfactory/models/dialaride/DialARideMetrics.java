@@ -6,6 +6,7 @@ import java.util.Map;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 
+import satisfactory.models.dialaride.domain.Ride;
 import satisfactory.models.dialaride.domain.RidePlan;
 import satisfactory.models.dialaride.domain.Route;
 import satisfactory.models.dialaride.domain.Vehicle;
@@ -21,7 +22,10 @@ final class DialARideMetrics {
             new MetricInfo("unassignedRides", "Unassigned rides", "Rides on no route.", "integer", 2, "0"),
             new MetricInfo("vehiclesUsed", "Vehicles used", "Vehicles with at least one ride.", "integer", 3, "3"),
             new MetricInfo("totalDrivingTimeSeconds", "Total driving time",
-                    "Seconds driven across every route, each return to the depot included.", "integer", 4, "41820"));
+                    "Seconds driven across every route, each return to the depot included.", "integer", 4, "41820"),
+            new MetricInfo("disruptionPercentage", "Disruption",
+                    "Of the rides that had a vehicle in the plan this one continues, the percentage now on another or on none.",
+                    "number", 8, "4.5"));
 
     private DialARideMetrics() {
     }
@@ -44,6 +48,17 @@ final class DialARideMetrics {
         node.put("unassignedRides", plan.getRides().size() - vehicleOf.size());
         node.put("vehiclesUsed", used);
         node.put("totalDrivingTimeSeconds", driving);
+        long before = 0;
+        long moved = 0;
+        for (Ride r : plan.getRides()) {
+            if (r.getPreviousVehicle() != null) {
+                before++;
+                if (!r.getPreviousVehicle().equals(vehicleOf.get(r.getId()))) {
+                    moved++;
+                }
+            }
+        }
+        node.put("disruptionPercentage", before == 0 ? 0.0 : Math.round(10000.0 * moved / before) / 100.0);
         return node;
     }
 }
