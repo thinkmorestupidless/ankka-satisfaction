@@ -28,3 +28,24 @@ class SamplesSuite extends munit.FunSuite:
   test("the Java sample plans a dataset in memory") {
     assertPlans(javadsl.SolveInMemory.plan(Fixtures.seatsInput, Duration.ofSeconds(2)))
   }
+
+  // A drop-off before its pickup in a given route: the schema accepts it, the model's validation does not.
+  private val invalid = Fixtures.seatsInput.replace(
+    "\"shiftEnd\": \"2026-12-07T20:00\" }",
+    "\"shiftEnd\": \"2026-12-07T20:00\",\n          \"route\": [{ \"ride\": \"r1\", \"stop\": \"DROP_OFF\" }, { \"ride\": \"r1\", \"stop\": \"PICKUP\" }] }"
+  )
+
+  test("the Scala sample refuses a dataset the service would refuse") {
+    assert(invalid != Fixtures.seatsInput)
+    val e = intercept[IllegalArgumentException](
+      scaladsl.SolveInMemory.plan(invalid, Duration.ofSeconds(1))
+    )
+    assert(e.getMessage.contains("DropoffBeforePickup"), e.getMessage)
+  }
+
+  test("the Java sample refuses a dataset the service would refuse") {
+    val e = intercept[IllegalArgumentException](
+      javadsl.SolveInMemory.plan(invalid, Duration.ofSeconds(1))
+    )
+    assert(e.getMessage.contains("DropoffBeforePickup"), e.getMessage)
+  }

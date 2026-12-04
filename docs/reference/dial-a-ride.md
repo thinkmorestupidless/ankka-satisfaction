@@ -90,8 +90,9 @@ id, or `null` when the ride is unassigned), an `arrivalTime` on both stops of ea
 opening. The output is accepted unchanged as an input, every ride starting on the vehicle it was
 assigned to, so a consumer continues a plan by adding rides to it.
 
-The model also runs in memory, without the service or a database: decode the input with the model's
-runtime, solve it with the model's own solver configuration and a time limit, and encode the result
+The model also runs in memory, without the service or a database: check the input against the schema
+and the model's validation, as the service does before it accepts a dataset, decode it with the
+model's runtime, solve it with the model's own solver configuration and a time limit, and encode the result
 as the output above. The whole of it, from a test that runs it:
 
 /// tab | Scala
@@ -106,13 +107,19 @@ import satisfactory.models.dialaride.domain.RidePlan
 import satisfactory.spi.{Json, ModelRuntime}
 
 import java.time.Duration
+import scala.jdk.CollectionConverters.*
 
-/** Plans a dial-a-ride dataset in memory, with no service and no database. */
+/** Validates and plans a dial-a-ride dataset in memory, with no service and no database. */
 object SolveInMemory:
 
   def plan(input: String, limit: Duration): JsonNode =
-    val runtime = ModelRuntime.of(DialARide.V1)
-    val problem = runtime.problem(Json.parse(input), java.util.Map.of()).asInstanceOf[RidePlan]
+    val runtime      = ModelRuntime.of(DialARide.V1)
+    val json         = Json.parse(input)
+    val schemaErrors = runtime.validateInput(json).asScala // what the service answers 400 to
+    require(schemaErrors.isEmpty, schemaErrors.mkString("; "))
+    val problem    = runtime.problem(json, java.util.Map.of()).asInstanceOf[RidePlan]
+    val validation = runtime.validate(problem) // the model's own issues, by code
+    require(!validation.hasErrors, validation.issues().asScala.mkString("; "))
     val config =
       DialARide.V1.baseConfig().withTerminationConfig(TerminationConfig().withSpentLimit(limit))
     val solved = SolverFactory.create[RidePlan](config).buildSolver().solve(problem)
@@ -129,6 +136,7 @@ import ai.timefold.solver.core.api.solver.SolverFactory;
 import ai.timefold.solver.core.config.solver.termination.TerminationConfig;
 import com.fasterxml.jackson.databind.JsonNode;
 import java.time.Duration;
+import java.util.List;
 import java.util.Map;
 import satisfactory.models.dialaride.DialARide;
 import satisfactory.models.dialaride.domain.RidePlan;
@@ -136,12 +144,21 @@ import satisfactory.spi.InvalidDataset;
 import satisfactory.spi.Json;
 import satisfactory.spi.ModelRuntime;
 
-/** Plans a dial-a-ride dataset in memory, with no service and no database. */
+/** Validates and plans a dial-a-ride dataset in memory, with no service and no database. */
 public final class SolveInMemory {
 
     public static JsonNode plan(String input, Duration limit) throws InvalidDataset {
         var runtime = ModelRuntime.of(DialARide.V1);
-        var problem = (RidePlan) runtime.problem(Json.parse(input), Map.of());
+        JsonNode json = Json.parse(input);
+        List<String> schemaErrors = runtime.validateInput(json); // what the service answers 400 to
+        if (!schemaErrors.isEmpty()) {
+            throw new IllegalArgumentException(String.join("; ", schemaErrors));
+        }
+        var problem = (RidePlan) runtime.problem(json, Map.of());
+        var validation = runtime.validate(problem); // the model's own issues, by code
+        if (validation.hasErrors()) {
+            throw new IllegalArgumentException(validation.issues().toString());
+        }
         var config = DialARide.V1.baseConfig()
                 .withTerminationConfig(new TerminationConfig().withSpentLimit(limit));
         RidePlan solved = SolverFactory.<RidePlan>create(config).buildSolver().solve(problem);
