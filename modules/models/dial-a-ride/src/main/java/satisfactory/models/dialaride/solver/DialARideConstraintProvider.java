@@ -16,7 +16,10 @@ public class DialARideConstraintProvider implements ConstraintProvider {
 
     public static final String VEHICLE_SEATS = "vehicleSeats";
     public static final String STOP_ENDS_AFTER_TIME_WINDOW = "stopEndsAfterTimeWindow";
+    public static final String RIDE_LONGER_THAN_LIMIT = "rideLongerThanLimit";
+    public static final String ROUTE_ENDS_AFTER_SHIFT = "routeEndsAfterShift";
     public static final String UNASSIGNED_RIDE = "unassignedRide";
+    public static final String MINIMIZE_VEHICLES_USED = "minimizeVehiclesUsed";
     public static final String MINIMIZE_TRAVEL_TIME = "minimizeTravelTime";
 
     @Override
@@ -24,7 +27,10 @@ public class DialARideConstraintProvider implements ConstraintProvider {
         return new Constraint[] {
                 vehicleSeats(factory),
                 stopEndsAfterTimeWindow(factory),
+                rideLongerThanLimit(factory),
+                routeEndsAfterShift(factory),
                 unassignedRide(factory),
+                minimizeVehiclesUsed(factory),
                 minimizeTravelTime(factory)
         };
     }
@@ -43,11 +49,32 @@ public class DialARideConstraintProvider implements ConstraintProvider {
                 .asConstraint(STOP_ENDS_AFTER_TIME_WINDOW);
     }
 
+    Constraint rideLongerThanLimit(ConstraintFactory factory) {
+        return factory.forEach(Vehicle.class)
+                .filter(v -> v.route().overLimitMinutes() > 0)
+                .penalize(HardMediumSoftScore.ONE_HARD, v -> v.route().overLimitMinutes())
+                .asConstraint(RIDE_LONGER_THAN_LIMIT);
+    }
+
+    Constraint routeEndsAfterShift(ConstraintFactory factory) {
+        return factory.forEach(Vehicle.class)
+                .filter(v -> v.route().shiftOverrunMinutes() > 0)
+                .penalize(HardMediumSoftScore.ONE_HARD, v -> v.route().shiftOverrunMinutes())
+                .asConstraint(ROUTE_ENDS_AFTER_SHIFT);
+    }
+
     Constraint unassignedRide(ConstraintFactory factory) {
         return factory.forEachIncludingUnassigned(Stop.class)
                 .filter(s -> s.isPickup() && s.getVehicle() == null)
                 .penalize(HardMediumSoftScore.ONE_MEDIUM, s -> s.getRide().getPeople())
                 .asConstraint(UNASSIGNED_RIDE);
+    }
+
+    Constraint minimizeVehiclesUsed(ConstraintFactory factory) {
+        return factory.forEach(Vehicle.class)
+                .filter(v -> v.route().used())
+                .penalize(HardMediumSoftScore.ONE_SOFT)
+                .asConstraint(MINIMIZE_VEHICLES_USED);
     }
 
     Constraint minimizeTravelTime(ConstraintFactory factory) {

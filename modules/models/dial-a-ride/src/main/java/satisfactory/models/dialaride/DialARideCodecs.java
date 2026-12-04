@@ -41,7 +41,9 @@ final class DialARideCodecs {
             LocalDateTime arrivalTime) {
     }
 
-    record RideDto(String id, int people, StopDto pickup, StopDto dropOff, String vehicle) {
+    @JsonInclude(JsonInclude.Include.NON_NULL)
+    record RideDto(String id, int people, StopDto pickup, StopDto dropOff, Duration rideLimit,
+            @JsonInclude(JsonInclude.Include.ALWAYS) String vehicle) {
     }
 
     record PlanDto(List<VehicleDto> vehicles, List<RideDto> rides) {
@@ -95,7 +97,7 @@ final class DialARideCodecs {
         for (RideDto r : rideDtos) {
             StopDetails pickup = details(r.pickup(), travelTimes);
             StopDetails dropOff = details(r.dropOff(), travelTimes);
-            Ride ride = new Ride(r.id(), r.people(), pickup, dropOff, null, false, false, null,
+            Ride ride = new Ride(r.id(), r.people(), pickup, dropOff, r.rideLimit(), false, false, null,
                     rememberAssignments ? holder.get(r.id()) : null,
                     travelTimes.seconds(pickup.locationIndex(), dropOff.locationIndex()));
             Stop p = new Stop(ride, Stop.Kind.PICKUP);
@@ -167,7 +169,7 @@ final class DialARideCodecs {
             rides.add(new RideDto(r.getId(), r.getPeople(),
                     stop(r.getPickup(), arrivals.get(r.getId() + "/" + Stop.Kind.PICKUP)),
                     stop(r.getDropOff(), arrivals.get(r.getId() + "/" + Stop.Kind.DROP_OFF)),
-                    vehicleOf.get(r.getId())));
+                    r.getRideLimit(), vehicleOf.get(r.getId())));
         }
         return Json.tree(new PlanDto(vehicles, rides));
     }

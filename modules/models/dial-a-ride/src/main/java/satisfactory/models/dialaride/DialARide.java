@@ -41,8 +41,14 @@ public final class DialARide implements SolverModel<RidePlan, HardMediumSoftScor
                     "A vehicle carries more people than its seats; penalised per person over, on each leg.", Level.HARD, 1),
             new ConstraintInfo("stopEndsAfterTimeWindow", "stopEndsAfterTimeWindow",
                     "A stop ends after its time window closes; penalised per minute late.", Level.HARD, 1),
+            new ConstraintInfo("rideLongerThanLimit", "rideLongerThanLimit",
+                    "A ride lasts longer than its ride limit; penalised per minute over.", Level.HARD, 1),
+            new ConstraintInfo("routeEndsAfterShift", "routeEndsAfterShift",
+                    "A route returns to its depot after its shift ends; penalised per minute over.", Level.HARD, 1),
             new ConstraintInfo("unassignedRide", "unassignedRide",
                     "A ride that is not committed is on no route; penalised per person.", Level.MEDIUM, 1),
+            new ConstraintInfo("minimizeVehiclesUsed", "minimizeVehiclesUsed",
+                    "Each vehicle with at least one ride; the default weighs one as an hour of driving.", Level.SOFT, 3600),
             new ConstraintInfo("minimizeTravelTime", "minimizeTravelTime",
                     "Driving time across every route, each return included, in seconds.", Level.SOFT, 1));
 

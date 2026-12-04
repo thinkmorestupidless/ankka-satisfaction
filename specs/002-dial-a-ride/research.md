@@ -63,6 +63,12 @@ stale memo on a cloned solution, so the spike compares every best solution's enc
 nothing, which is measured by a rough 200-ride probe straight after story 1's constraints rather
 than at the end.
 
+**The probe** (2026-12-04, after story 1's constraints, default search, one thread): 200 generated
+rides and 8 vehicles around Lanchester, pickup windows of 30 minutes between 07:00 and 17:00,
+fourteen-hour shifts. In 10 seconds: `0hard/0medium/-121302soft`, every ride assigned, 6 vehicles
+used; in 30 seconds `-107746soft`. Feasible well inside SC-002's bound, so the search configuration
+is left at Timefold's default.
+
 ## R3. Promises: `committed` and one set of windows
 
 **Decision** (clarification 1): a ride has `committed: true|false`. A committed ride on no route is
