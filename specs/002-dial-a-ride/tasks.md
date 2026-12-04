@@ -115,7 +115,7 @@
 
 **Independent Test**: `sbt 'dialARide/testOnly *ValidationSuite'`, then `just docs`.
 
-- [ ] T027 [US5] Write `T/ValidationSuite.scala`: one test per scenario and per example of `features/dial-a-ride/validation.feature`; add to `T/ModelSuite.scala` that the KPI node holds no ride or route body; see them fail
+- [X] T027 [US5] Write `T/ValidationSuite.scala`: one test per scenario and per example of `features/dial-a-ride/validation.feature`; add to `T/ModelSuite.scala` that the KPI node holds no ride or route body; see them fail
 - [ ] T028 [P] [US5] Complete `M/DialARideValidation.java`: the remaining errors and the two warnings, each with its catalog entry
 - [ ] T029 [P] [US5] Complete `M/DialARideMetrics.java`: `emptyDrivingTimeSeconds`, so that all eight KPIs and the four input metrics are there with their descriptors
 - [ ] T030 [US5] Make `ValidationSuite` pass; write `T/ScenarioCoverageSuite.scala` (research R10) and make it pass for all five feature files

@@ -58,3 +58,10 @@ class ModelSuite extends munit.FunSuite:
     assertEquals(runtime.validateInput(output).asScala.toList, Nil)
     assertEquals(runtime.validate(problem(output)).status(), "OK")
   }
+
+  test("the KPI node holds no ride or route body") {
+    val k = kpis(solveSteps(demo, moves = 5000L))
+    k.fields().asScala.foreach { e =>
+      assert(e.getValue.isNumber, s"${e.getKey} is ${e.getValue.getNodeType}")
+    }
+  }
