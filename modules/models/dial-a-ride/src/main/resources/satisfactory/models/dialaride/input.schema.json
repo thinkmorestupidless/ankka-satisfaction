@@ -4,17 +4,38 @@
   "title": "RidePlanInput",
   "description": "Vehicles with seats, a depot and a shift, and rides that are each a pickup and a drop-off. Each vehicle's route, in order, is its starting point.",
   "type": "object",
-  "required": ["vehicles", "rides"],
+  "required": [
+    "vehicles",
+    "rides"
+  ],
   "properties": {
-    "vehicles": { "type": "array", "items": { "$ref": "#/$defs/vehicle" } },
-    "rides": { "type": "array", "items": { "$ref": "#/$defs/ride" } }
+    "vehicles": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/vehicle"
+      }
+    },
+    "rides": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/ride"
+      }
+    }
   },
   "$defs": {
     "location": {
       "type": "array",
       "prefixItems": [
-        { "type": "number", "minimum": -90, "maximum": 90 },
-        { "type": "number", "minimum": -180, "maximum": 180 }
+        {
+          "type": "number",
+          "minimum": -90,
+          "maximum": 90
+        },
+        {
+          "type": "number",
+          "minimum": -180,
+          "maximum": 180
+        }
       ],
       "minItems": 2,
       "maxItems": 2,
@@ -24,45 +45,124 @@
       "type": "string",
       "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}(:\\d{2}(\\.\\d+)?)?$"
     },
-    "duration": { "type": "string", "pattern": "^P", "description": "ISO-8601, PT5M" },
+    "duration": {
+      "type": "string",
+      "pattern": "^P",
+      "description": "ISO-8601, PT5M"
+    },
     "routeStop": {
       "type": "object",
-      "required": ["ride", "stop"],
+      "required": [
+        "ride",
+        "stop"
+      ],
       "properties": {
-        "ride": { "type": "string", "minLength": 1 },
-        "stop": { "enum": ["PICKUP", "DROP_OFF"] }
+        "ride": {
+          "type": "string",
+          "minLength": 1
+        },
+        "stop": {
+          "enum": [
+            "PICKUP",
+            "DROP_OFF"
+          ]
+        }
       }
     },
     "vehicle": {
       "type": "object",
-      "required": ["id", "seats", "depot", "shiftStart", "shiftEnd"],
+      "required": [
+        "id",
+        "seats",
+        "depot",
+        "shiftStart",
+        "shiftEnd"
+      ],
       "properties": {
-        "id": { "type": "string", "minLength": 1 },
-        "seats": { "type": "integer", "minimum": 0 },
-        "depot": { "$ref": "#/$defs/location" },
-        "shiftStart": { "$ref": "#/$defs/dateTime" },
-        "shiftEnd": { "$ref": "#/$defs/dateTime" },
-        "route": { "type": "array", "items": { "$ref": "#/$defs/routeStop" } }
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "seats": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "The most people aboard between any two stops."
+        },
+        "depot": {
+          "$ref": "#/$defs/location",
+          "description": "Where the route starts and ends."
+        },
+        "shiftStart": {
+          "$ref": "#/$defs/dateTime",
+          "description": "The route leaves its depot no earlier."
+        },
+        "shiftEnd": {
+          "$ref": "#/$defs/dateTime",
+          "description": "The route returns to its depot no later."
+        },
+        "route": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/routeStop"
+          },
+          "description": "The ride stops in order: kept as a starting point, and planned in the output."
+        }
       }
     },
     "stop": {
       "type": "object",
-      "required": ["location", "minStartTime", "maxEndTime", "serviceDuration"],
+      "required": [
+        "location",
+        "minStartTime",
+        "maxEndTime",
+        "serviceDuration"
+      ],
       "properties": {
-        "location": { "$ref": "#/$defs/location" },
-        "minStartTime": { "$ref": "#/$defs/dateTime" },
-        "maxEndTime": { "$ref": "#/$defs/dateTime" },
-        "serviceDuration": { "$ref": "#/$defs/duration" }
+        "location": {
+          "$ref": "#/$defs/location"
+        },
+        "minStartTime": {
+          "$ref": "#/$defs/dateTime",
+          "description": "The window opens: the stop starts no earlier; a vehicle that arrives earlier waits."
+        },
+        "maxEndTime": {
+          "$ref": "#/$defs/dateTime",
+          "description": "The window closes: the stop ends no later."
+        },
+        "serviceDuration": {
+          "$ref": "#/$defs/duration",
+          "description": "The time the vehicle stays at the stop."
+        }
       }
     },
     "ride": {
       "type": "object",
-      "required": ["id", "people", "pickup", "dropOff"],
+      "required": [
+        "id",
+        "people",
+        "pickup",
+        "dropOff"
+      ],
       "properties": {
-        "id": { "type": "string", "minLength": 1 },
-        "people": { "type": "integer", "minimum": 0 },
-        "pickup": { "$ref": "#/$defs/stop" },
-        "dropOff": { "$ref": "#/$defs/stop" }
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "people": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "People carried from the pickup to the drop-off. Zero is reported by the model as RideWithoutDemand."
+        },
+        "pickup": {
+          "$ref": "#/$defs/stop"
+        },
+        "dropOff": {
+          "$ref": "#/$defs/stop"
+        },
+        "rideLimit": {
+          "$ref": "#/$defs/duration",
+          "description": "The longest time from the end of the pickup to the start of the drop-off. Absent: no limit."
+        }
       }
     }
   }
