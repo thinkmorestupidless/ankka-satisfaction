@@ -26,7 +26,8 @@ follow the stream of improving ones.
 |---|---|
 | `modules/protocol` | Wire types and codecs, the webhook signature. No ankka |
 | `modules/model-spi` | The Java SPI a model implements, and `ModelRuntime` |
-| `modules/models/employee-scheduling`, `…/vehicle-routing` | The two catalog models, ported from Timefold's quickstarts |
+| `modules/models/employee-scheduling`, `…/vehicle-routing` | Two catalog models, ported from Timefold's quickstarts |
+| `modules/models/dial-a-ride` | The third: shared rides, each a pickup and a drop-off on one vehicle |
 | `modules/runner` | The worker: claim loop, throttle, solve session. No Pekko, no HTTP types |
 | `modules/api` | The ankka service: entities, views, timers, workflows, endpoints |
 | `modules/solver` | The ankka service with no components: the runner over HTTP |
