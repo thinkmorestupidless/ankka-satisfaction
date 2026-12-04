@@ -49,6 +49,16 @@ final class DemoData {
             new Place("Esh", 54.7970, -1.6940),
             new Place("Esh Winning", 54.7710, -1.7020));
 
+    /** Pairs with a road time of their own, each direction given apart: the rest are estimated. */
+    static final List<String[]> ROADS = List.of(
+            new String[] { "Lanchester", "Consett" },
+            new String[] { "Consett", "Lanchester" },
+            new String[] { "Lanchester", "Esh Winning" },
+            new String[] { "Satley", "Lanchester" },
+            new String[] { "Cornsay", "Esh Winning" },
+            new String[] { "Esh Winning", "Cornsay" },
+            new String[] { "Annfield Plain", "Burnhope" });
+
     static final int RIDES = 30;
     static final int VEHICLES = 4;
     static final int SEATS = 8;
@@ -56,7 +66,7 @@ final class DemoData {
     static final List<DemoDataset> ALL = List.of(
             new DemoDataset("LANCHESTER", "30 rides, 4 vehicles",
                     "Rides on request among Lanchester and the villages around it in County Durham, on one day: pickup "
-                            + "and drop-off windows of 30 minutes, ride limits of twice the direct time, half the rides with a preferred pickup time, minibuses of 8 seats.",
+                            + "and drop-off windows of 30 minutes, ride limits of twice the direct time, half the rides with a preferred pickup time, road times for some pairs of places, minibuses of 8 seats.",
                     List.of("small", "rural"), Map.of("spentLimit", "PT5S"), DemoData::lanchester));
 
     private DemoData() {
@@ -87,12 +97,24 @@ final class DemoData {
                     stop(to, dropOpen, dropOpen.plusMinutes(30), null),
                     Duration.ofSeconds(2 * direct)));
         }
+        // A road is two fifths longer than the straight line, to the whole minute above.
+        List<DialARideCodecs.TravelTimeDto> roads = new ArrayList<>();
+        for (String[] road : ROADS) {
+            Place from = place(road[0]);
+            Place to = place(road[1]);
+            long minutes = (long) Math.ceil(1.4 * TravelTimes.estimate(from.location(), to.location()) / 60.0);
+            roads.add(new DialARideCodecs.TravelTimeDto(coordinates(from), coordinates(to), Duration.ofMinutes(minutes)));
+        }
         try {
             // Through the codec, so the demo is exactly what the model writes.
-            return DialARideCodecs.encode(DialARideCodecs.decode(Json.tree(new PlanDto(vehicles, rides)), false));
+            return DialARideCodecs.encode(DialARideCodecs.decode(Json.tree(new PlanDto(vehicles, rides, roads)), false));
         } catch (InvalidDataset e) {
             throw new IllegalStateException(e);
         }
+    }
+
+    private static Place place(String name) {
+        return PLACES.stream().filter(p -> p.name().equals(name)).findFirst().orElseThrow();
     }
 
     private static StopDto stop(Place place, LocalDateTime open, LocalDateTime close, LocalDateTime preferred) {
