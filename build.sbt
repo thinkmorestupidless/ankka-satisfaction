@@ -118,7 +118,7 @@ lazy val serviceImage = Seq(
 lazy val api = project
   .in(file("modules/api"))
   .enablePlugins(JavaAppPackaging, DockerPlugin)
-  .dependsOn(protocol, runner, employeeScheduling, vehicleRouting)
+  .dependsOn(protocol, runner, employeeScheduling, vehicleRouting, dialARide)
   .settings(commonScala, serviceImage)
   .settings(
     name                 := "satisfactory-api",
@@ -140,7 +140,7 @@ lazy val api = project
 lazy val solver = project
   .in(file("modules/solver"))
   .enablePlugins(JavaAppPackaging, DockerPlugin)
-  .dependsOn(protocol, runner, employeeScheduling, vehicleRouting, api % "test->test")
+  .dependsOn(protocol, runner, employeeScheduling, vehicleRouting, dialARide, api % "test->test")
   .settings(commonScala, serviceImage)
   .settings(
     name                 := "satisfactory-solver",
