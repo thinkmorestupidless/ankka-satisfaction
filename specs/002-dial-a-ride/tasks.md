@@ -59,7 +59,7 @@
 - [X] T012 [US1] Add the hard constraints `rideLongerThanLimit` and `routeEndsAfterShift` and the soft constraint `minimizeVehiclesUsed` to `M/solver/DialARideConstraintProvider.java`, and the full `CONSTRAINTS` list of `contracts/constraints.md` so far to `M/DialARide.java`, names equal to the provider's; then a rough probe, not kept as a test: 200 generated rides and 8 vehicles solved for 10 seconds, the result noted in `research.md` under R2, and the search configuration looked at now if it is far from feasible
 - [X] T013 [US1] Complete `M/DialARideCodecs.java`: routes in the input as the starting point, `vehicle` and `arrivalTime` in the output, an output decoding to the same plan
 - [X] T014 [US1] Create `M/DemoData.java`: `LANCHESTER` as research R8 (without travel times and preferred times until their stories), `spentLimit` `PT5S`, and return it from `demoData()`
-- [ ] T015 [US1] Make `RoutesSuite` pass; write `T/ModelSuite.scala` with "demo data is deterministic, valid against its schema, and valid for the model", "an input decodes and encodes back to itself" and "the base configuration sets no termination"
+- [X] T015 [US1] Make `RoutesSuite` pass; write `T/ModelSuite.scala` with "demo data is deterministic, valid against its schema, and valid for the model", "an input decodes and encodes back to itself" and "the base configuration sets no termination"
 
 **Checkpoint**: story 1 stands alone.
 
