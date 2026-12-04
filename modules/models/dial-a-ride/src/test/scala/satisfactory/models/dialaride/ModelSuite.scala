@@ -1,0 +1,24 @@
+package satisfactory.models.dialaride
+
+import satisfactory.models.dialaride.Fixtures.*
+import satisfactory.models.dialaride.domain.RidePlan
+import satisfactory.spi.Json
+
+import scala.concurrent.duration.DurationInt
+
+/** The model's round trips and its demo: tests that are not scenarios. */
+class ModelSuite extends munit.FunSuite:
+
+  override val munitTimeout = 2.minutes
+
+  test("an output decodes to the same plan, its routes the starting point") {
+    val (vs, rs) = generated(vehicles = 2, rides = 8, seed = 21L)
+    val input    = dataset(vs, rs)
+    val solved   = solveSteps(input, steps = 300)
+    val output   = encode(solved)
+    val resumed  = runtime.solution(output, weightsOf(Map.empty)).asInstanceOf[RidePlan]
+    assertEquals(runtime.score(resumed).score(), runtime.score(solved).score())
+    assertEquals(Json.string(encode(resumed)), Json.string(output))
+    val asProblem = problem(output)
+    assertEquals(runtime.score(asProblem).score(), runtime.score(solved).score(), "a problem keeps its routes too")
+  }
