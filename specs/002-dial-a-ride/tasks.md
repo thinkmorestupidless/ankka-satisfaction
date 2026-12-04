@@ -31,7 +31,7 @@
 
 **Purpose**: the domain, the derived route and the proof that Timefold accepts the shape (research R1, R2).
 
-- [ ] T003 [P] Create `M/domain/Location.java` and `M/domain/TravelTimes.java`: the lookup of data-model.md (given pair, else the great-circle estimate at 50 km/h, zero to itself), with the estimate only for now
+- [X] T003 [P] Create `M/domain/Location.java` and `M/domain/TravelTimes.java`: the lookup of data-model.md (given pair, else the great-circle estimate at 50 km/h, zero to itself), with the estimate only for now
 - [ ] T004 [P] Create `M/domain/Ride.java` (a problem fact: id, people, pickup, drop-off, ride limit, committed, pinned, previous vehicle, pinned vehicle) and `M/domain/Stop.java` (`@PlanningEntity` with the inverse relation shadow variable; its ride, kind, location, window, service duration, preferred time)
 - [ ] T005 Create `M/domain/Vehicle.java` (`@PlanningEntity`, `@PlanningListVariable(allowsUnassignedValues = true)` of `Stop`, seats, depot, shift, the `route()` memoised in a field the solution cloner resets) and `M/domain/RidePlan.java` (`@PlanningSolution` with `ConstraintWeightOverrides`, the score, vehicles, stops, rides, travel times)
 - [ ] T006 Create `M/domain/Route.java`, an immutable value of ids and figures with no `Stop` reference: the five derivation rules of research R1 and the one walk of data-model.md, giving every figure listed there
