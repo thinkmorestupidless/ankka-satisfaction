@@ -29,11 +29,15 @@ public class Vehicle {
 
     /**
      * The route last derived, and a copy of the list it was derived from. The route is a pure function of
-     * the list's elements, so it is reused only while the list holds the same elements in the same order;
-     * a clone whose list holds other stops derives its own.
+     * the list's elements, so it is reused only while the list holds the same elements in the same order.
+     * The solution cloner copies the reference; a clone's list holds the clone's own stops, so its first
+     * call derives its own route.
      */
-    private List<Stop> derivedFrom;
-    private Route route;
+    private Memo memo;
+
+    /** One field, so a reader sees a list and the route derived from it together, never one without the other. */
+    private record Memo(List<Stop> from, Route route) {
+    }
 
     public Vehicle() {
     }
@@ -89,14 +93,12 @@ public class Vehicle {
     /** What this vehicle does: its list, derived into a route, and everything the route measures. */
     public Route route() {
         List<Stop> current = stops;
-        Route memo = route;
-        List<Stop> from = derivedFrom;
-        if (memo != null && from != null && sameElements(from, current)) {
-            return memo;
+        Memo last = memo;
+        if (last != null && sameElements(last.from(), current)) {
+            return last.route();
         }
         Route fresh = Route.of(this);
-        derivedFrom = new ArrayList<>(current);
-        route = fresh;
+        memo = new Memo(new ArrayList<>(current), fresh);
         return fresh;
     }
 

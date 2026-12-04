@@ -41,9 +41,10 @@ through two wrapper stops; the contracts do not change.
 ## R2. Constraints are per vehicle, over the derived route
 
 **Decision**: `Route` is an immutable value holding ids and figures, never `Stop` references. It is
-computed from a vehicle's list and memoised on the `Vehicle` in a field the solution cloner does
-not copy (a transient field reset on clone), so a best solution's `encode` and `kpis` always derive
-from that solution's own list. The constraint provider's vehicle constraints are
+computed from a vehicle's list and memoised on the `Vehicle` beside a copy of the list it came from, in one field. The cloner
+copies the reference, but the memo is reused only while the list holds the very same stops in the
+same order, and a clone's list holds the clone's own stops, so a best solution's `encode` and
+`kpis` always derive from that solution's own list. The constraint provider's vehicle constraints are
 `forEach(Vehicle.class)` filtered and penalised by one figure of `vehicle.route()` each. The three
 ride constraints (committed unassigned, pinned on another vehicle, unassigned) are
 `forEachIncludingUnassigned(Stop.class)` over pickups, using the stop's inverse relation shadow
