@@ -1,0 +1,69 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://satisfactory.thinkmorestupidless.com/models/dial-a-ride/v1/input",
+  "title": "RidePlanInput",
+  "description": "Vehicles with seats, a depot and a shift, and rides that are each a pickup and a drop-off. Each vehicle's route, in order, is its starting point.",
+  "type": "object",
+  "required": ["vehicles", "rides"],
+  "properties": {
+    "vehicles": { "type": "array", "items": { "$ref": "#/$defs/vehicle" } },
+    "rides": { "type": "array", "items": { "$ref": "#/$defs/ride" } }
+  },
+  "$defs": {
+    "location": {
+      "type": "array",
+      "prefixItems": [
+        { "type": "number", "minimum": -90, "maximum": 90 },
+        { "type": "number", "minimum": -180, "maximum": 180 }
+      ],
+      "minItems": 2,
+      "maxItems": 2,
+      "description": "[latitude, longitude]"
+    },
+    "dateTime": {
+      "type": "string",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}(:\\d{2}(\\.\\d+)?)?$"
+    },
+    "duration": { "type": "string", "pattern": "^P", "description": "ISO-8601, PT5M" },
+    "routeStop": {
+      "type": "object",
+      "required": ["ride", "stop"],
+      "properties": {
+        "ride": { "type": "string", "minLength": 1 },
+        "stop": { "enum": ["PICKUP", "DROP_OFF"] }
+      }
+    },
+    "vehicle": {
+      "type": "object",
+      "required": ["id", "seats", "depot", "shiftStart", "shiftEnd"],
+      "properties": {
+        "id": { "type": "string", "minLength": 1 },
+        "seats": { "type": "integer", "minimum": 0 },
+        "depot": { "$ref": "#/$defs/location" },
+        "shiftStart": { "$ref": "#/$defs/dateTime" },
+        "shiftEnd": { "$ref": "#/$defs/dateTime" },
+        "route": { "type": "array", "items": { "$ref": "#/$defs/routeStop" } }
+      }
+    },
+    "stop": {
+      "type": "object",
+      "required": ["location", "minStartTime", "maxEndTime", "serviceDuration"],
+      "properties": {
+        "location": { "$ref": "#/$defs/location" },
+        "minStartTime": { "$ref": "#/$defs/dateTime" },
+        "maxEndTime": { "$ref": "#/$defs/dateTime" },
+        "serviceDuration": { "$ref": "#/$defs/duration" }
+      }
+    },
+    "ride": {
+      "type": "object",
+      "required": ["id", "people", "pickup", "dropOff"],
+      "properties": {
+        "id": { "type": "string", "minLength": 1 },
+        "people": { "type": "integer", "minimum": 0 },
+        "pickup": { "$ref": "#/$defs/stop" },
+        "dropOff": { "$ref": "#/$defs/stop" }
+      }
+    }
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://satisfactory.thinkmorestupidless.com/models/dial-a-ride/v1/output",
+  "title": "RidePlan",
+  "description": "The input with every vehicle's route as planned, each ride's vehicle and each stop's arrival. Accepted unchanged as input.",
+  "type": "object",
+  "required": ["vehicles", "rides"],
+  "properties": {
+    "vehicles": { "type": "array", "items": { "type": "object", "properties": { "route": { "type": "array" } } } },
+    "rides": { "type": "array", "items": { "type": "object", "properties": { "vehicle": { "type": ["string", "null"] } } } }
+  }
+}
