@@ -153,6 +153,6 @@ class SolverServiceSuite extends ApiFixture:
       val id = submit(spentLimit = "PT3S").get("id").asText()
       assertEquals(awaitFinal(id, 90.seconds).get("solverStatus").asText(), SolvingStatus.Completed)
       val w = testKit.componentClient.forKeyValueEntity(EntityId("solver-svc")).call(WorkerEntity.get).invoke()
-      assertEquals(w.models, List("employee-scheduling/v1", "vehicle-routing/v1"))
+      assertEquals(w.models, List("employee-scheduling/v1", "vehicle-routing/v1", "dial-a-ride/v1"))
     finally service.terminate()
   }

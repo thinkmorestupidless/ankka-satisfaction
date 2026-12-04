@@ -18,7 +18,7 @@ its `CLAUDE.md` and `docs/` before relying on an SDK behaviour.
 protocol            wire types + codecs (jsoniter)                     no ankka
 client              satisfactory-client: HTTP + SSE over the JDK        no ankka
 model-spi           SolverModel, ModelRuntime, ModelCatalog (Java)      no ankka, no Scala
-models/*            employee-scheduling, vehicle-routing (Java)         no ankka
+models/*            employee-scheduling, vehicle-routing, dial-a-ride   no ankka (Java)
 runner              claim loop, throttle, solve session                 no ankka, NO Pekko, NO HTTP types
 api                 the ankka service: entities, views, endpoints        [image satisfactory-api]
 solver              the ankka service: runner over HTTP, no components   [image satisfactory-solver]
@@ -51,6 +51,7 @@ enabled by `just hooks`); pull request bodies follow `.github/pull_request_templ
 ```bash
 sbt test                                   # everything; Docker required (AnkkaTestKit starts Postgres)
 sbt modelSpi/test employeeScheduling/test  # the models, seconds
+sbt dialARide/test                         # dial-a-ride: scenarios, edge cases, scale (minutes)
 sbt runner/test                            # the runner against a scripted channel
 sbt 'api/testOnly *DatasetEntitySuite'     # the fold rules, no database
 sbt 'api/testOnly *HttpSuite'              # the API in one JVM (quickstart tier 3)

@@ -72,6 +72,12 @@ lazy val vehicleRouting = project
   .settings(javaModule)
   .settings(name := "satisfactory-model-vehicle-routing", publish / skip := true)
 
+lazy val dialARide = project
+  .in(file("modules/models/dial-a-ride"))
+  .dependsOn(modelSpi)
+  .settings(javaModule)
+  .settings(name := "satisfactory-model-dial-a-ride", publish / skip := true)
+
 /** The runner: claim, solve, throttle, report. No Pekko and no HTTP types (DESIGN.md §11.2b). */
 lazy val runner = project
   .in(file("modules/runner"))
@@ -112,7 +118,7 @@ lazy val serviceImage = Seq(
 lazy val api = project
   .in(file("modules/api"))
   .enablePlugins(JavaAppPackaging, DockerPlugin)
-  .dependsOn(protocol, runner, employeeScheduling, vehicleRouting)
+  .dependsOn(protocol, runner, employeeScheduling, vehicleRouting, dialARide)
   .settings(commonScala, serviceImage)
   .settings(
     name                 := "satisfactory-api",
@@ -134,7 +140,7 @@ lazy val api = project
 lazy val solver = project
   .in(file("modules/solver"))
   .enablePlugins(JavaAppPackaging, DockerPlugin)
-  .dependsOn(protocol, runner, employeeScheduling, vehicleRouting, api % "test->test")
+  .dependsOn(protocol, runner, employeeScheduling, vehicleRouting, dialARide, api % "test->test")
   .settings(commonScala, serviceImage)
   .settings(
     name                 := "satisfactory-solver",
@@ -164,6 +170,7 @@ lazy val root = project
     modelSpi,
     employeeScheduling,
     vehicleRouting,
+    dialARide,
     runner,
     client,
     spike,

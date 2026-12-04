@@ -109,7 +109,7 @@ jobs:
       # What is about to become permanent is tested here, not only on the pull request that led to
       # the tag. These need no Docker: the wire types, the SPI, both models and the runner. The
       # suites that start Postgres ran on the pull request.
-      - run: sbt protocol/test modelSpi/test employeeScheduling/test vehicleRouting/test runner/test
+      - run: sbt protocol/test modelSpi/test employeeScheduling/test vehicleRouting/test dialARide/test runner/test
         if: steps.central.outputs.published != 'true'
       - run: sbt ci-release
         if: steps.central.outputs.published != 'true'

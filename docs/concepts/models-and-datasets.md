@@ -2,8 +2,8 @@
 title: Models and datasets
 description: Why a request names a model and carries a dataset, what a model is made of, what a dataset is, and what a request may and may not influence.
 kind: concept
-models: [employee-scheduling, vehicle-routing]
-related: [build/models.md, build/submit-and-poll.md, reference/employee-scheduling.md, reference/vehicle-routing.md]
+models: [employee-scheduling, vehicle-routing, dial-a-ride]
+related: [build/models.md, build/submit-and-poll.md, reference/employee-scheduling.md, reference/vehicle-routing.md, reference/dial-a-ride.md]
 ---
 
 # Models and datasets
@@ -17,11 +17,12 @@ plus configuration: how long to solve and how to weigh the constraints.
 ## A model
 
 A model is a planning problem type with its own API under `/api/models/{model}/{version}`, its own
-input and output schemas, and its own constraints. The two in the catalog are
-[employee scheduling](../reference/employee-scheduling.md), which staffs shifts, and
-[vehicle routing](../reference/vehicle-routing.md), which plans deliveries. Each describes itself at
-`GET /api/models/{model}/{version}/model`: name, maturity, features, schemas, constraints with default
-weights, KPIs, validation issue types and demo datasets.
+input and output schemas, and its own constraints. The three in the catalog are
+[employee scheduling](../reference/employee-scheduling.md), which staffs shifts,
+[vehicle routing](../reference/vehicle-routing.md), which plans deliveries, and
+[dial-a-ride](../reference/dial-a-ride.md), which plans the routes of shared rides people ask for.
+Each describes itself at `GET /api/models/{model}/{version}/model`: name, maturity, features, schemas,
+constraints with default weights, KPIs, validation issue types and demo datasets.
 
 A model's version is in its path, and a `STABLE` model's API is backwards compatible within it; a
 breaking change is a new version. Models are registered explicitly and compiled into the solver image.

@@ -71,7 +71,7 @@ extra:
   docs:
     facets:
       languages: [scala, java]
-      models: [employee-scheduling, vehicle-routing]
+      models: [employee-scheduling, vehicle-routing, dial-a-ride]
     skills:
       source: tools/docs/skill
       targets:
@@ -120,6 +120,7 @@ nav:
       - Configuration: reference/configuration.md
       - Employee scheduling: reference/employee-scheduling.md
       - Vehicle routing: reference/vehicle-routing.md
+      - Dial-a-ride: reference/dial-a-ride.md
       - Divergences from Timefold: reference/divergences.md
       - Limitations: reference/limitations.md
       - Glossary: reference/glossary.md

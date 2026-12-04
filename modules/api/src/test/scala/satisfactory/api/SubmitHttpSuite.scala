@@ -193,3 +193,19 @@ class SubmitHttpSuite extends ApiFixture:
     assert(plan.at("/modelOutput/vehicles/0/visits").isArray)
     assertEquals(get(s"$es/schedules/$id").status, 404, "a dataset belongs to its model's API")
   }
+
+  test("dial-a-ride: the catalog lists three models, and its demo completes feasibly over HTTP") {
+    assertEquals(catalog.keys().asScala.toList.sorted, List("dial-a-ride/v1", "employee-scheduling/v1", "vehicle-routing/v1"))
+    val dar = "/api/models/dial-a-ride/v1"
+    assertEquals(get(s"$dar/model").json.get("entity").asText(), "ride-plans")
+    val input = get(s"$dar/demo-data/LANCHESTER/input").body
+    val reply = post(s"$dar/ride-plans", s"""{"modelInput":$input,"config":{"run":{"termination":{"spentLimit":"PT5S"}}}}""")
+    assertEquals(reply.status, 202, reply.toString)
+    val id   = reply.json.get("id").asText()
+    val done = eventually(90.seconds)(get(s"$dar/ride-plans/$id/metadata").json)(m => SolvingStatus.terminal.contains(m.get("solverStatus").asText()))
+    assertEquals(done.get("solverStatus").asText(), SolvingStatus.Completed)
+    assert(done.get("score").asText().startsWith("0hard/0medium/"), done.get("score").asText())
+    val plan = get(s"$dar/ride-plans/$id").json
+    assertEquals(plan.at("/kpis/unassignedRides").asInt(), 0)
+    assert(plan.at("/modelOutput/vehicles/0/route").isArray)
+  }

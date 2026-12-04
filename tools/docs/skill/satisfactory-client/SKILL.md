@@ -14,6 +14,7 @@ pages:
   - reference/dataset-lifecycle.md
   - reference/employee-scheduling.md
   - reference/vehicle-routing.md
+  - reference/dial-a-ride.md
 ---
 
 # satisfactory client

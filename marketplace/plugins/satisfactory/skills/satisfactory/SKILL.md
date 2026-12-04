@@ -41,7 +41,8 @@ workers that pull datasets and solve them with Timefold Solver Community.
 
 - Which API is the question about: the model API (`/api/models/{model}/{version}`) or the platform
   API (`/api/platform/v1`)? The credential and the reference page differ.
-- Which model? `employee-scheduling` submits `schedules`; `vehicle-routing` submits `route-plans`.
+- Which model? `employee-scheduling` submits `schedules`; `vehicle-routing` submits `route-plans`;
+  `dial-a-ride` submits `ride-plans`.
   Each has its own constraints, weight fields, KPIs and issue codes on its reference page.
 - Is the question about running it (`get-started/run-locally.md`, `deploy/`) or calling it
   (`reference/model-api.md`)?
@@ -92,6 +93,7 @@ Open the one a task needs; each is one topic and stands alone.
 - `references/reference/configuration.md` — Every setting of the api and solver services, the environment variable that overrides each, its default, and what it does.
 - `references/reference/employee-scheduling.md` — The employee-scheduling model, version v1 — its input and output, constraints and weight fields, KPIs, validation issues, patch paths and demo datasets.
 - `references/reference/vehicle-routing.md` — The vehicle-routing model, version v1 — its input and output, constraints and weight fields, KPIs, validation issues, patch paths and demo datasets.
+- `references/reference/dial-a-ride.md` — The dial-a-ride model, version v1 — rides that are each a pickup and a drop-off on one vehicle; its input and output, constraints and weight fields, KPIs, validation issues, patch paths and demo dataset.
 - `references/reference/divergences.md` — Where satisfactory's API deliberately differs from the Timefold Platform model API it reimplements, and why, so a client written against Timefold's platform knows what to expect.
 - `references/reference/limitations.md` — What satisfactory does not do yet, stated plainly, so a reader who hits one of them knows it is the system and not their code.
 - `references/reference/glossary.md` — The words this documentation uses in a specific sense, each defined once.

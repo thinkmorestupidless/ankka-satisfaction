@@ -1,0 +1,77 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://satisfactory.thinkmorestupidless.com/models/dial-a-ride/v1/output",
+  "title": "RidePlan",
+  "description": "The input, with every vehicle's route as planned, each ride's vehicle, and the arrival at both stops of each assigned ride. Accepted unchanged as input.",
+  "type": "object",
+  "required": [
+    "vehicles",
+    "rides"
+  ],
+  "properties": {
+    "vehicles": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "route": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "ride": {
+                  "type": "string"
+                },
+                "stop": {
+                  "enum": [
+                    "PICKUP",
+                    "DROP_OFF"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "rides": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "vehicle": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The vehicle that makes the ride; null when it is unassigned."
+          },
+          "pickup": {
+            "$ref": "#/$defs/plannedStop"
+          },
+          "dropOff": {
+            "$ref": "#/$defs/plannedStop"
+          },
+          "pinnedVehicle": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "For a pinned ride, the vehicle it is pinned to."
+          }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "plannedStop": {
+      "type": "object",
+      "properties": {
+        "arrivalTime": {
+          "type": "string",
+          "description": "When the vehicle reaches the stop; absent on an unassigned ride. The stop starts at the later of this and the window's opening."
+        }
+      }
+    }
+  }
+}

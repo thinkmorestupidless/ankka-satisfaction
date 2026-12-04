@@ -46,7 +46,8 @@ no ankka, no HTTP, no Scala. Registration is explicit in `ModelCatalog.of(...)`;
 ## Before writing
 
 - What is the planning entity, the planning variable, and the value range? Timefold's quickstarts are
-  the pattern; the two models in the repository are ports of them.
+  the pattern; employee scheduling and vehicle routing are ports of them. Dial-a-ride is not: its
+  vehicles hold a list of stops, and the route each one drives is derived from that list.
 - Which fields of the input are facts, which are assignments to keep, and which is the pin?
 - Which constraints are hard, and is a medium level needed (vehicle routing uses one for unassigned
   visits)?
@@ -77,4 +78,5 @@ Open the one a task needs; each is one topic and stands alone.
 - `references/reference/dataset-lifecycle.md` — The ten statuses a dataset moves through, in which order, which are final, and what a terminate, a failure, a lost lease and a supersession do to them.
 - `references/reference/employee-scheduling.md` — The employee-scheduling model, version v1 — its input and output, constraints and weight fields, KPIs, validation issues, patch paths and demo datasets.
 - `references/reference/vehicle-routing.md` — The vehicle-routing model, version v1 — its input and output, constraints and weight fields, KPIs, validation issues, patch paths and demo datasets.
+- `references/reference/dial-a-ride.md` — The dial-a-ride model, version v1 — rides that are each a pickup and a drop-off on one vehicle; its input and output, constraints and weight fields, KPIs, validation issues, patch paths and demo dataset.
 - `references/reference/limitations.md` — What satisfactory does not do yet, stated plainly, so a reader who hits one of them knows it is the system and not their code.

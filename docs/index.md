@@ -61,7 +61,8 @@ GET  …/schedules/{id}                                   the best solution so f
 - **Adding a model.** [Write a model](build/models.md).
 - **Running it.** [Deploy on ankka](deploy/deploy-on-ankka.md) and [Operate the service](deploy/operate.md).
 - **Looking something up.** The [Model API](reference/model-api.md), the [Platform API](reference/platform-api.md),
-  the two models ([employee scheduling](reference/employee-scheduling.md), [vehicle routing](reference/vehicle-routing.md)),
+  the three models ([employee scheduling](reference/employee-scheduling.md), [vehicle routing](reference/vehicle-routing.md),
+  [dial-a-ride](reference/dial-a-ride.md)),
   and the [glossary](reference/glossary.md).
 - **Checking what is missing.** [Limitations](reference/limitations.md).
 
