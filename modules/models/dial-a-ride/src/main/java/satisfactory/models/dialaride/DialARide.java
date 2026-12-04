@@ -130,7 +130,7 @@ public final class DialARide implements SolverModel<RidePlan, HardMediumSoftScor
 
     @Override
     public List<DemoDataset> demoData() {
-        return List.of();
+        return DemoData.ALL;
     }
 
     /** The domain and the constraints; no termination (a request brings it). */
