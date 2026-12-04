@@ -56,7 +56,7 @@ final class DemoData {
     static final List<DemoDataset> ALL = List.of(
             new DemoDataset("LANCHESTER", "30 rides, 4 vehicles",
                     "Rides on request among Lanchester and the villages around it in County Durham, on one day: pickup "
-                            + "and drop-off windows of 30 minutes, ride limits of twice the direct time, minibuses of 8 seats.",
+                            + "and drop-off windows of 30 minutes, ride limits of twice the direct time, half the rides with a preferred pickup time, minibuses of 8 seats.",
                     List.of("small", "rural"), Map.of("spentLimit", "PT5S"), DemoData::lanchester));
 
     private DemoData() {
@@ -80,9 +80,11 @@ final class DemoData {
             LocalDateTime open = DAY.atTime(LocalTime.of(7, 0)).plusMinutes(5L * random.nextInt(11 * 12));
             LocalDateTime dropOpen = open.plusSeconds(direct);
             int people = 1 + random.nextInt(3);
+            // Every other ride would like to be collected a quarter of an hour into its window.
+            LocalDateTime preferred = i % 2 == 0 ? open.plusMinutes(15) : null;
             rides.add(new RideDto(String.format("ride-%02d", i), people,
-                    stop(from, open, open.plusMinutes(30)),
-                    stop(to, dropOpen, dropOpen.plusMinutes(30)),
+                    stop(from, open, open.plusMinutes(30), preferred),
+                    stop(to, dropOpen, dropOpen.plusMinutes(30), null),
                     Duration.ofSeconds(2 * direct)));
         }
         try {
@@ -93,8 +95,8 @@ final class DemoData {
         }
     }
 
-    private static StopDto stop(Place place, LocalDateTime open, LocalDateTime close) {
-        return new StopDto(coordinates(place), open, close, Duration.ofMinutes(1), null, null);
+    private static StopDto stop(Place place, LocalDateTime open, LocalDateTime close, LocalDateTime preferred) {
+        return new StopDto(coordinates(place), open, close, Duration.ofMinutes(1), preferred, null);
     }
 
     private static double[] coordinates(Place place) {

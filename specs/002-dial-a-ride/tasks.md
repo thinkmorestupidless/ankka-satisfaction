@@ -89,7 +89,7 @@
 
 - [X] T021 [US3] Write `T/WeightsSuite.scala`: one test per scenario and per example of `features/dial-a-ride/weights.feature`, on the `LANCHESTER` demo as the background's dataset of 4 vehicles and 30 rides; the monotonicity ones raise the weight tenfold and compare two step-count runs on each of ten seeds (research R9, SC-005); "a ride with no preferred time is not penalised" solves a dataset in which no ride has a preferred time and reads `totalDeviationSeconds` as 0; see them fail
 - [X] T022 [US3] Add `preferredTime` to the schemas and codecs, and the soft constraints `minimizeRideTimeOverDirect` and `minimizeDeviationFromPreferredTime` to the provider and the list with the defaults of `contracts/constraints.md`, and the KPIs `totalExcessRideTimeSeconds` and `totalDeviationSeconds`, each equal to its constraint's unweighted penalty, to `M/DialARideMetrics.java`
-- [ ] T023 [US3] Give half of `LANCHESTER`'s rides a preferred time in `M/DemoData.java`; make `WeightsSuite` pass, including the ablation sum (SC-006) for every weight setting the suite uses
+- [X] T023 [US3] Give half of `LANCHESTER`'s rides a preferred time in `M/DemoData.java`; make `WeightsSuite` pass, including the ablation sum (SC-006) for every weight setting the suite uses
 
 **Checkpoint**: stories 1 to 3.
 
