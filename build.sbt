@@ -72,6 +72,12 @@ lazy val vehicleRouting = project
   .settings(javaModule)
   .settings(name := "satisfactory-model-vehicle-routing", publish / skip := true)
 
+lazy val dialARide = project
+  .in(file("modules/models/dial-a-ride"))
+  .dependsOn(modelSpi)
+  .settings(javaModule)
+  .settings(name := "satisfactory-model-dial-a-ride", publish / skip := true)
+
 /** The runner: claim, solve, throttle, report. No Pekko and no HTTP types (DESIGN.md §11.2b). */
 lazy val runner = project
   .in(file("modules/runner"))
@@ -164,6 +170,7 @@ lazy val root = project
     modelSpi,
     employeeScheduling,
     vehicleRouting,
+    dialARide,
     runner,
     client,
     spike,
