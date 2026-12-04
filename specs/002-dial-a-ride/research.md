@@ -146,6 +146,13 @@ same seed for the default and the raised-weight solve. A heuristic gives no proo
 of monotonicity; the test fixes the dataset and step count at which it holds, and a change that
 breaks it is looked at, not retried.
 
+The four that end on the clock also run in the release job, which is where this repository's CI
+first runs the model's suites (pull requests run only the documentation check), so they are not
+excluded there. A red one on a release is a measure missed on a slow runner until shown otherwise:
+the job is re-run once, and a second failure is looked at as a regression in search quality. The
+reference page's two samples also stop on time, on a two-ride dataset a solver plans in its
+construction phase.
+
 ## R10. Scenarios and their tests
 
 **Decision**: one munit suite per feature file; each test's name is its scenario's title, with the
