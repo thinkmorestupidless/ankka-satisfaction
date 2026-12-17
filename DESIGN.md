@@ -342,7 +342,9 @@ that will fail in the queue.
 
 Start with two models from Timefold's quickstarts (Apache 2.0): **employee scheduling** and
 **vehicle routing**. Between them they exercise basic and list variables, hard/soft and
-hard/medium/soft scores, and meaningful problem changes.
+hard/medium/soft scores, and meaningful problem changes. The third, **dial-a-ride**
+(`specs/002-dial-a-ride/`), is satisfactory's own: a list variable of stops whose route is derived,
+so a ride's pickup and drop-off are on one vehicle, pickup first, by construction.
 
 ---
 
@@ -357,6 +359,7 @@ satisfactory/
     models/
       employee-scheduling/   (Java)
       vehicle-routing/       (Java)
+      dial-a-ride/           (Java)
     runner/          claim loop, throttle, ControlChannel{Local,Http}, SolverRuntime extension (Scala)
     api/             the ankka service: entities, view, endpoints, consumers  [image]
     solver/          the ankka service: runner + models, nothing else         [image]

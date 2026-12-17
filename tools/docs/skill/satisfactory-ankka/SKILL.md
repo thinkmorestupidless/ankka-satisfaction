@@ -11,6 +11,7 @@ pages:
   - reference/model-api.md
   - reference/employee-scheduling.md
   - reference/vehicle-routing.md
+  - reference/dial-a-ride.md
 ---
 
 # satisfactory from ankka

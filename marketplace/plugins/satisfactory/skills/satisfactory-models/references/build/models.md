@@ -122,7 +122,7 @@ safely tunable by someone who has not read its code.
 
 ## Identity and catalog information
 
-Employee scheduling is one of the two models in the repository, and the rest of this page shows its
+Employee scheduling is one of the three models in the repository, and the rest of this page shows its
 pieces. Its key names the registration key, the API version and what a request submits:
 
 ```java

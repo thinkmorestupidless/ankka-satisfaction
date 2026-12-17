@@ -9,7 +9,8 @@ related: [build/submit-and-poll.md, build/streaming.md, concepts/lineage.md, ref
 
 Every model's API lives under `/api/models/{model}/{version}`, and every route takes a tenant's API key
 in the `X-API-KEY` header. `{entity}` is the name of what a request submits, which the model's descriptor
-gives: `schedules` for `employee-scheduling`, `route-plans` for `vehicle-routing`. A dataset owned by
+gives: `schedules` for `employee-scheduling`, `route-plans` for `vehicle-routing`, `ride-plans` for
+`dial-a-ride`. A dataset owned by
 another tenant, or by another model, is a `404`.
 
 ## The catalog and demo data

@@ -57,7 +57,7 @@ step from the tenant entity, which counts exactly because it is a single writer.
 | `protocol` | `satisfactory-protocol` | no: wire types and codecs, the webhook signature |
 | `client` | `satisfactory-client` | no: HTTP and server-sent events over the JDK |
 | `model-spi` | `satisfactory-model-spi` | no: the Java interface a model implements, and `ModelRuntime` |
-| `models/employee-scheduling`, `models/vehicle-routing` | in the images | no |
+| `models/employee-scheduling`, `models/vehicle-routing`, `models/dial-a-ride` | in the images | no |
 | `runner` | in the images | no, and no Pekko, and no HTTP types |
 | `api` | the `satisfactory-api` image | yes |
 | `solver` | the `satisfactory-solver` image | yes |

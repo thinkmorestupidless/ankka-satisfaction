@@ -18,13 +18,23 @@ related: [reference/divergences.md, concepts/workers-and-leases.md, build/stream
 
 ## Models
 
-- **Two models, compiled in.** Employee scheduling and vehicle routing are the catalog. A model is
+- **Three models, compiled in.** Employee scheduling, vehicle routing and dial-a-ride are the catalog. A model is
   added by implementing the interface and rebuilding the solver image; uploading a model as a jar to a
   running installation is not supported, because it would mean running untrusted code in the pool.
 - **Employee scheduling's extra routes are not implemented.** The Timefold model's recommendation and
   assignability routes have no counterpart.
-- **No maps.** Vehicle routing computes travel time from coordinates; there is no road network or map
-  provider.
+- **No maps.** Vehicle routing computes travel time from coordinates; dial-a-ride uses the travel times a
+  dataset gives and estimates the rest from coordinates. There is no road network or map provider.
+- **Dial-a-ride's travel times do not vary with the time of day.** One duration per ordered pair of
+  locations holds all day.
+- **Dial-a-ride has one time window per stop.** A stop that may be made in any one of several windows
+  cannot be expressed; a consumer that could meet several chooses one before it asks.
+- **Dial-a-ride has one kind of capacity.** Seats; wheelchair spaces and other kinds of room are not
+  modelled, and a ride is made by one vehicle from pickup to drop-off.
+- **Dial-a-ride gives no reason for an unassigned ride.** The output says which rides are unassigned,
+  not why; a consumer derives the reason from the rides' windows, limits and people.
+- **Driving with nobody aboard is a KPI, not a constraint.** `emptyDrivingTimeSeconds` is reported and
+  cannot be weighted; driving time as a whole is what the model penalises.
 
 ## Capacity
 

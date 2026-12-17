@@ -24,7 +24,7 @@ weight. A weight of zero disables it.
 solving and output. Immutable after submission, with a place in a lineage.
 
 **Entity.** The name of what a model's requests submit, which is the path segment its datasets live
-under: `schedules`, `route-plans`.
+under: `schedules`, `route-plans`, `ride-plans`.
 
 **Epoch.** The number a lease is granted with. Every worker command carries it, and a command from a
 superseded epoch is refused. A fencing token.

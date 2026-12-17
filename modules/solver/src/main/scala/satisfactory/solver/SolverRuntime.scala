@@ -3,6 +3,7 @@ package satisfactory.solver
 import com.thinkmorestupidless.ankka.runtime.{AnkkaService, RuntimeExtension}
 import com.typesafe.config.Config
 import org.slf4j.LoggerFactory
+import satisfactory.models.dialaride.DialARide
 import satisfactory.models.employeescheduling.EmployeeScheduling
 import satisfactory.models.vehiclerouting.VehicleRouting
 import satisfactory.protocol.Ids
@@ -74,7 +75,7 @@ final class SolverRuntime(
   override def readiness: Option[() => Boolean] = Some(() => worker.isDefined)
 
 object SolverRuntime:
-  def catalog: ModelCatalog = ModelCatalog.of(EmployeeScheduling.V1, VehicleRouting.V1)
+  def catalog: ModelCatalog = ModelCatalog.of(EmployeeScheduling.V1, VehicleRouting.V1, DialARide.V1)
 
   /**
    * How `api` is reached, decided by where the solver runs. In a cluster — where the platform gave

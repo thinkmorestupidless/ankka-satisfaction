@@ -76,3 +76,4 @@ Open the one a task needs; each is one topic and stands alone.
 - `references/reference/webhook-events.md` — The event types a subscription can receive, the envelope and the data of each, the headers on every delivery, and how the signature is computed.
 - `references/reference/employee-scheduling.md` — The employee-scheduling model, version v1 — its input and output, constraints and weight fields, KPIs, validation issues, patch paths and demo datasets.
 - `references/reference/vehicle-routing.md` — The vehicle-routing model, version v1 — its input and output, constraints and weight fields, KPIs, validation issues, patch paths and demo datasets.
+- `references/reference/dial-a-ride.md` — The dial-a-ride model, version v1 — rides that are each a pickup and a drop-off on one vehicle; its input and output, constraints and weight fields, KPIs, validation issues, patch paths and demo dataset.

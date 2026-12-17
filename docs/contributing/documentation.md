@@ -45,7 +45,7 @@ check fails.
 
 Every page starts with `title`, `description` and `kind`. Two optional keys are this repository's:
 `languages`, any of `scala` and `java`, for a page that shows code; and `models`, any of
-`employee-scheduling` and `vehicle-routing`, for a page about one model. `related` lists the pages a
+`employee-scheduling`, `vehicle-routing` and `dial-a-ride`, for a page about one model. `related` lists the pages a
 reader most often needs next.
 
 ## Samples come from tested code
@@ -53,7 +53,7 @@ reader most often needs next.
 A code block preceded by `<!-- include: path#region -->` is filled from a region marked
 `// docs:start region` and `// docs:end region` in a source file, and the check fails when the copy has
 drifted. The regions this documentation includes are in the test suites of `client`,
-`ankka-satisfactory`, `employee-scheduling` and `runner`, and in the employee scheduling model itself,
+`ankka-satisfactory`, `employee-scheduling`, `dial-a-ride` and `runner`, and in the employee scheduling model itself,
 so every sample shown has compiled and run.
 
 ## The generated table

@@ -3,7 +3,7 @@ title: Write a model
 description: Add a planning problem type to the catalog by implementing the Java SolverModel interface — schemas, constraints, codecs, validation, metrics and demo data — and test it through ModelRuntime with nothing else running.
 kind: guide
 languages: [java, scala]
-related: [concepts/models-and-datasets.md, reference/employee-scheduling.md, reference/vehicle-routing.md, reference/model-api.md]
+related: [concepts/models-and-datasets.md, reference/employee-scheduling.md, reference/vehicle-routing.md, reference/dial-a-ride.md, reference/model-api.md]
 ---
 
 # Write a model
@@ -128,7 +128,7 @@ safely tunable by someone who has not read its code.
 
 ## Identity and catalog information
 
-Employee scheduling is one of the two models in the repository, and the rest of this page shows its
+Employee scheduling is one of the three models in the repository, and the rest of this page shows its
 pieces. Its key names the registration key, the API version and what a request submits:
 
 <!-- include: modules/models/employee-scheduling/src/main/java/satisfactory/models/employeescheduling/EmployeeScheduling.java#identity -->

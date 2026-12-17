@@ -8,6 +8,7 @@ import satisfactory.api.application.*
 import satisfactory.api.blobs.{ApiServices, BlobStoreExtension}
 import satisfactory.api.domain.ApiContext
 import satisfactory.api.local.LocalRunner
+import satisfactory.models.dialaride.DialARide
 import satisfactory.models.employeescheduling.EmployeeScheduling
 import satisfactory.models.vehiclerouting.VehicleRouting
 import satisfactory.spi.ModelCatalog
@@ -20,7 +21,7 @@ import scala.jdk.CollectionConverters.*
  */
 object ApiService:
 
-  def catalog: ModelCatalog = ModelCatalog.of(EmployeeScheduling.V1, VehicleRouting.V1)
+  def catalog: ModelCatalog = ModelCatalog.of(EmployeeScheduling.V1, VehicleRouting.V1, DialARide.V1)
 
   val components: Seq[ComponentDescriptor] = Seq(
     DatasetEntity.descriptor,
